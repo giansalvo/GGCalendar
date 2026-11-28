@@ -11,6 +11,9 @@ public partial class App : Application
     /// <summary>The one running copy of the app (null in the tests, which start the app by themselves): a second start asks it to show the window.</summary>
     public static GGCalendar.App.Services.SingleInstance? Instance { get; set; }
 
+    /// <summary>True when Windows started the app by itself (issue #31): it starts hidden in the tray.</summary>
+    public static bool BackgroundStart { get; set; }
+
     private GGCalendar.App.Services.TrayController? _tray;
 
     public override void Initialize()
@@ -27,26 +30,27 @@ public partial class App : Application
         GGCalendar.App.Services.AppFonts.Apply(settings.FontFamily);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            if (GGCalendar.Data.SplashGate.Claim(store, settings, AppInfo.Version))
-            {
-                // The main window is made and loads at once; the splash opens on top of it when it is shown and closes by itself.
-                var main = CreateMainWindow();
-                desktop.MainWindow = main;
-                SplashWindow.ShowWhenOpened(main);
-            }
-            else
-            {
-                desktop.MainWindow = CreateMainWindow();
-            }
-        }
+            var main = CreateMainWindow();
+            var autoStart = GGCalendar.App.Services.AutoStart.Create();
+            main.AutoStart = autoStart;
+            // Without the one running copy there is no tray, and a hidden window could not be opened.
+            var background = BackgroundStart && Instance is not null;
+            // The main window is made and loads at once; the splash opens on top of it when it is shown and closes by itself.
+            // A hidden start does not use up the splash screen: it comes at the first start with the window.
+            var splash = !background && GGCalendar.Data.SplashGate.Claim(store, settings, AppInfo.Version);
+            var prompt = new GGCalendar.App.Services.AutoStartPrompt(autoStart, store);
+            GGCalendar.App.Services.AppStartup.Begin(main, background, splash, window => desktop.MainWindow = window, window => _ = prompt.RunAsync(window));
+            // A window never shown is not closed by the end of the app: what it holds is released here.
+            desktop.Exit += (_, _) => main.Release();
 
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow window } classic && Instance is not null)
-        {
-            // Closing the window hides it in the tray (issue #30): the app ends only with "Esci", so the lifetime must not end with the window.
-            classic.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
-            _tray = new GGCalendar.App.Services.TrayController(window, store, () => classic.Shutdown());
-            Instance.Activated += () => Avalonia.Threading.Dispatcher.UIThread.Post(_tray.Show);
-            Instance.StartListening();
+            if (Instance is not null)
+            {
+                // Closing the window hides it in the tray (issue #30): the app ends only with "Esci", so the lifetime must not end with the window.
+                desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+                _tray = new GGCalendar.App.Services.TrayController(main, store, () => desktop.Shutdown());
+                Instance.Activated += () => Avalonia.Threading.Dispatcher.UIThread.Post(_tray.Show);
+                Instance.StartListening();
+            }
         }
 
         base.OnFrameworkInitializationCompleted();

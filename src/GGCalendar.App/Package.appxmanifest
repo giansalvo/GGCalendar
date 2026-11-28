@@ -2,6 +2,7 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities">
 
   <Identity
@@ -38,6 +39,12 @@
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
       </uap:VisualElements>
+      <Extensions>
+        <!-- Start with Windows (issue #31): off until the person asks for it in the app. -->
+        <desktop:Extension Category="windows.startupTask" Executable="GGCalendar.App.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="GGCalendarStartup" Enabled="false" DisplayName="GGCalendar" />
+        </desktop:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

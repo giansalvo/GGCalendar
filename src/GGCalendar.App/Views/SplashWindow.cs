@@ -14,13 +14,16 @@ public sealed class SplashWindow : Window
     public static readonly TimeSpan DefaultDuration = TimeSpan.FromSeconds(5);
 
     /// <summary>Shows a splash over <paramref name="main"/> as soon as it is open; the main window goes on loading under it.</summary>
-    public static void ShowWhenOpened(Window main, TimeSpan? duration = null)
+    /// <param name="closed">Called when the splash screen has gone.</param>
+    public static void ShowWhenOpened(Window main, TimeSpan? duration = null, Action? closed = null)
     {
         // Once: a window hidden in the tray (issue #30) raises Opened again when it is shown again.
         void Show(object? sender, EventArgs e)
         {
             main.Opened -= Show;
-            new SplashWindow(duration).Show(main);
+            var splash = new SplashWindow(duration);
+            if (closed is not null) splash.Closed += (_, _) => closed();
+            splash.Show(main);
         }
 
         main.Opened += Show;

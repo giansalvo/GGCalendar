@@ -715,5 +715,17 @@
   "tray.exit": "Beenden",
   "tray.tooltip": "GGCalendar",
   "tray.notice_title": "GGCalendar läuft weiter",
-  "tray.notice_text": "Beim Schließen des Fensters wird GGCalendar nicht beendet: Es läuft im Infobereich (neben der Uhr) weiter und lässt Erinnerungen und Wecker klingeln. Zum erneuten Öffnen klicken Sie auf das Symbol; zum endgültigen Beenden klicken Sie mit der rechten Maustaste auf das Symbol und wählen „Beenden“."
+  "tray.notice_text": "Beim Schließen des Fensters wird GGCalendar nicht beendet: Es läuft im Infobereich (neben der Uhr) weiter und lässt Erinnerungen und Wecker klingeln. Zum erneuten Öffnen klicken Sie auf das Symbol; zum endgültigen Beenden klicken Sie mit der rechten Maustaste auf das Symbol und wählen „Beenden“.",
+  "autostart.title": "Start mit Windows",
+  "settings.autostart": "GGCalendar mit Windows starten",
+  "settings.autostart_hint": "Startet ausgeblendet im Infobereich (neben der Uhr): Erinnerungen und Wecker klingeln, ohne das Programm zu öffnen.",
+  "autostart.ask_title": "GGCalendar mit Windows starten?",
+  "autostart.ask_text": "Beim Start des PCs startet GGCalendar ausgeblendet neben der Uhr, sodass Erinnerungen und Wecker auch klingeln, ohne dass Sie es öffnen. Sie können dies in den Einstellungen ändern.",
+  "autostart.ask_yes": "Mit Windows starten",
+  "autostart.ask_no": "Nein, danke",
+  "autostart.blocked_user": "Windows hat den Autostart deaktiviert. Zum Aktivieren öffnen Sie den Task-Manager, Autostart-Apps.",
+  "autostart.blocked_policy": "Der Autostart wurde vom Administrator dieses PCs deaktiviert.",
+  "autostart.enabled_policy": "Der Autostart wurde vom Administrator dieses PCs aktiviert.",
+  "autostart.unavailable": "Windows erlaubt nicht, diese Option zu lesen oder zu ändern.",
+  "autostart.not_changed": "Windows hat den Autostart nicht geändert. Prüfen Sie im Task-Manager die Autostart-Apps."
 }

@@ -24,8 +24,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
 {
     private static System.Globalization.CultureInfo Culture => L.Culture;
 
-    public SettingsViewModel(AppSettings s, SoundService? sound = null, GoogleSyncService? google = null, SubscriptionService? subscriptions = null)
+    public SettingsViewModel(AppSettings s, SoundService? sound = null, GoogleSyncService? google = null, SubscriptionService? subscriptions = null, IAutoStart? autoStart = null)
     {
+        _autoStart = autoStart;
         _sound = sound;
         _google = google;
         _subscriptions = subscriptions;
@@ -337,6 +338,50 @@ public sealed partial class SettingsViewModel : ViewModelBase
         {
             OllamaStatus = L.T("settings.ollama_unreachable", ex.Message);
         }
+    }
+
+    // The start with Windows (issue #31) is not in the settings file: it is read from Windows and written there when the settings are saved.
+    private readonly IAutoStart? _autoStart;
+    private AutoStartState? _autoStartState;
+
+    /// <summary>False when there is no start with Windows to speak of: the option is not shown.</summary>
+    public bool ShowAutoStart => _autoStart is not null;
+
+    [ObservableProperty] public partial bool StartWithWindows { get; set; }
+
+    /// <summary>False until Windows has told the state, and when the app cannot change it.</summary>
+    [ObservableProperty] public partial bool CanChangeAutoStart { get; set; }
+
+    [ObservableProperty] public partial string AutoStartHint { get; set; } = "";
+
+    /// <summary>True when the person asked for something different from what Windows does now.</summary>
+    public bool AutoStartChanged => CanChangeAutoStart && _autoStartState is { } state && StartWithWindows != state.IsOn();
+
+    public async Task LoadAutoStartAsync()
+    {
+        if (_autoStart is null) return;
+        var state = await _autoStart.GetStateAsync();
+        _autoStartState = state;
+        StartWithWindows = state.IsOn();
+        CanChangeAutoStart = state is AutoStartState.Disabled or AutoStartState.Enabled;
+        AutoStartHint = L.T(state switch
+        {
+            AutoStartState.BlockedByUser => "autostart.blocked_user",
+            AutoStartState.BlockedByPolicy => "autostart.blocked_policy",
+            AutoStartState.EnabledByPolicy => "autostart.enabled_policy",
+            AutoStartState.Unavailable => "autostart.unavailable",
+            _ => "settings.autostart_hint",
+        });
+    }
+
+    /// <summary>Tells Windows the choice, if it changed; false when Windows did not do what was asked.</summary>
+    public async Task<bool> ApplyAutoStartAsync()
+    {
+        if (!AutoStartChanged) return true;
+        var wanted = StartWithWindows;
+        var result = await _autoStart!.SetAsync(wanted);
+        _autoStartState = result;
+        return result != AutoStartState.Unavailable && result.IsOn() == wanted;
     }
 
     public AppSettings? TryBuild()

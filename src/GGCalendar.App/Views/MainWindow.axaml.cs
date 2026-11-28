@@ -40,6 +40,9 @@ public partial class MainWindow : Window
     /// <summary>How the Google service is made when the window opens: the tests put a service on a fake Google here.</summary>
     public static Func<GoogleSyncService>? GoogleFactory { get; set; }
 
+    /// <summary>The start with Windows (issue #31); null (the tests, unless they set one) hides the option and never touches Windows.</summary>
+    public IAutoStart? AutoStart { get; set; }
+
     public MainWindow()
     {
         InitializeComponent();
@@ -48,7 +51,7 @@ public partial class MainWindow : Window
         Subscriptions.Changed += () => { if (Vm is { } vm) _ = vm.ReloadAsync(); };
         Grid.IsReadOnly = MainViewModel.IsReadOnly;
         L.Changed += OnLanguageChanged;
-        Closed += (_, _) => { L.Changed -= OnLanguageChanged; _scheduler?.Dispose(); _sound.Dispose(); StopAlarmSound(); _alarmsTimer?.Stop(); _alarms?.Dispose(); _queueTimer?.Stop(); _syncTimer?.Stop(); _retryTimer?.Stop(); _subscriptionTimer?.Stop(); };
+        Closed += (_, _) => Release();
         Grid.EventChanged += async (ev, s, e) => await MoveAsync(ev, s, e);
         Grid.EventDroppedOutside += async (ev, point) => await DropOnCalendarAsync(ev, point);
         Grid.EventDragging += HighlightDropTarget;
@@ -96,46 +99,72 @@ public partial class MainWindow : Window
         SetUpSyncQueue();
         _ringer.SoundRequested += StartAlarmSound;
         _ringer.SoundStopRequested += StopAlarmSound;
+        // Showing the window again after it was hidden in the tray (issue #30) raises Opened again: the app is already set up, only the grid goes back to the day start.
         Opened += (_, _) =>
         {
-            // Showing the window again after it was hidden in the tray (issue #30) raises Opened again: the app is already set up, only the grid goes back to the day start.
-            if (_setUp)
-            {
-                Avalonia.Threading.Dispatcher.UIThread.Post(ScrollToDayStart, Avalonia.Threading.DispatcherPriority.Loaded);
-                return;
-            }
-
-            _setUp = true;
-            if (Vm is { } vm)
-            {
-                vm.Settings = _store.Load();
-                ApplyTheme(vm.Settings);
-                vm.ViewModeIndex = Math.Clamp(vm.Settings.DefaultView, 0, 5);
-                vm.Search.ApplySettings(vm.Settings);
-                vm.Search.ScopeChanged += () =>
-                {
-                    vm.Search.WriteSettings(vm.Settings);
-                    _store.Save(vm.Settings);
-                };
-                vm.PropertyChanged += (_, a) =>
-                {
-                    if (a.PropertyName is not (nameof(MainViewModel.ViewModeIndex) or nameof(MainViewModel.ShowWeekends))) return;
-                    vm.Settings.DefaultView = vm.ViewModeIndex;
-                    _store.Save(vm.Settings);
-                };
-                _scheduler = new ReminderScheduler(() => vm.ExpandedBetween(DateTime.Now.AddDays(-1), DateTime.Now + ReminderScheduler.Window, visibleOnly: false), isVisible: vm.IsCalendarVisible, now: ReminderClock) { Enabled = vm.Settings.NotificationsEnabled };
-                _scheduler.Fired += OnReminderFired;
-                vm.DayShown += ShowDayInMiniCalendar;
-                ShowDayInMiniCalendar(vm.SelectedDate ?? DateTime.Today); // the view of the settings was chosen before the line above
-                vm.EventsChanged += _scheduler.Invalidate;
-                vm.CalendarVisibilityChanged += _scheduler.VisibilityChanged;
-                SetUpAlarms(vm);
-                _scheduler.Start();
-                StartSync();
-                StartSubscriptionRefresh();
-            }
+            SetUp();
             Avalonia.Threading.Dispatcher.UIThread.Post(ScrollToDayStart, Avalonia.Threading.DispatcherPriority.Loaded);
         };
+    }
+
+    /// <summary>
+    /// Starts the app without showing the window (issue #31: started by Windows): settings, reminders, alarms and sync, as when the window
+    /// opens. Showing it later does not do it again.
+    /// </summary>
+    public void StartHidden() => SetUp();
+
+    private void SetUp()
+    {
+        if (_setUp || _released) return;
+        _setUp = true;
+        if (Vm is { } vm)
+        {
+            vm.Settings = _store.Load();
+            ApplyTheme(vm.Settings);
+            vm.ViewModeIndex = Math.Clamp(vm.Settings.DefaultView, 0, 5);
+            vm.Search.ApplySettings(vm.Settings);
+            vm.Search.ScopeChanged += () =>
+            {
+                vm.Search.WriteSettings(vm.Settings);
+                _store.Save(vm.Settings);
+            };
+            vm.PropertyChanged += (_, a) =>
+            {
+                if (a.PropertyName is not (nameof(MainViewModel.ViewModeIndex) or nameof(MainViewModel.ShowWeekends))) return;
+                vm.Settings.DefaultView = vm.ViewModeIndex;
+                _store.Save(vm.Settings);
+            };
+            _scheduler = new ReminderScheduler(() => vm.ExpandedBetween(DateTime.Now.AddDays(-1), DateTime.Now + ReminderScheduler.Window, visibleOnly: false), isVisible: vm.IsCalendarVisible, now: ReminderClock) { Enabled = vm.Settings.NotificationsEnabled };
+            _scheduler.Fired += OnReminderFired;
+            vm.DayShown += ShowDayInMiniCalendar;
+            ShowDayInMiniCalendar(vm.SelectedDate ?? DateTime.Today); // the view of the settings was chosen before the line above
+            vm.EventsChanged += _scheduler.Invalidate;
+            vm.CalendarVisibilityChanged += _scheduler.VisibilityChanged;
+            SetUpAlarms(vm);
+            _scheduler.Start();
+            StartSync();
+            StartSubscriptionRefresh();
+        }
+    }
+
+    private bool _released;
+
+    /// <summary>Stops the timers and the sounds and saves the state of the reminders: when the window closes, or at the end of an app whose window was never shown.</summary>
+    public void Release()
+    {
+        if (_released) return;
+        _released = true;
+        L.Changed -= OnLanguageChanged;
+        _scheduler?.Dispose();
+        _sound.Dispose();
+        StopAlarmSound();
+        _alarmsTimer?.Stop();
+        _alarms?.Dispose();
+        _queueTimer?.Stop();
+        _debounce?.Stop();
+        _syncTimer?.Stop();
+        _retryTimer?.Stop();
+        _subscriptionTimer?.Stop();
     }
 
     // ---------- Alarms: the ones ringing and the ones waiting (issue #18) ----------
@@ -1614,7 +1643,9 @@ public partial class MainWindow : Window
     private async void OnOpenSettings(object? sender, RoutedEventArgs e)
     {
         if (Vm is not { } vm) return;
-        var dialog = new SettingsWindow { DataContext = new SettingsViewModel(vm.Settings, _sound, _google, Subscriptions) };
+        var model = new SettingsViewModel(vm.Settings, _sound, _google, Subscriptions, AutoStart);
+        _ = model.LoadAutoStartAsync();
+        var dialog = new SettingsWindow { DataContext = model };
         var result = await dialog.ShowDialog<AppSettings?>(this);
         var accountsChanged = (dialog.DataContext as SettingsViewModel)?.AccountsChanged == true;
         if ((dialog.DataContext as SettingsViewModel)?.SubscriptionsChanged == true) await vm.ReloadAsync();
@@ -1631,6 +1662,8 @@ public partial class MainWindow : Window
         result.SplashVersion = vm.Settings.SplashVersion;
         result.SyncSchema = vm.Settings.SyncSchema;
         result.TrayNoticeShown = vm.Settings.TrayNoticeShown;
+        // Who has chosen here is not asked again at the next start.
+        result.AutoStartAsked = vm.Settings.AutoStartAsked || model.AutoStartChanged;
         _store.Save(result);
         vm.Settings = result;
         L.Apply(result.Language);
@@ -1643,5 +1676,7 @@ public partial class MainWindow : Window
         if (result.SyncIntervalMinutes > 0 || accountsChanged) _ = SyncAsync();
         if (_scheduler is not null) _scheduler.Enabled = result.NotificationsEnabled;
         ScrollToDayStart();
+        if (!await model.ApplyAutoStartAsync())
+            await new WarningWindow(L.T("autostart.title"), L.T("autostart.not_changed")).ShowDialog(this);
     }
 }
