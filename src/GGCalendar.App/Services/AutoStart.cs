@@ -65,7 +65,8 @@ public static class AutoStart
 
     private static bool IsStartupTaskActivation()
     {
-        if (!IsPackaged()) return false;
+        // The version check is for the analyzer (CA1416): the app as a whole says only "windows", and the setup asks for Windows 11.
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17134) || !IsPackaged()) return false;
         try
         {
             return AppInstance.GetActivatedEventArgs()?.Kind == ActivationKind.StartupTask;
@@ -141,15 +142,19 @@ public sealed class PackagedAutoStart : IAutoStart
     /// <summary>The TaskId of windows.startupTask in Package.appxmanifest.</summary>
     public const string TaskId = "GGCalendarStartup";
 
-    public static AutoStartState Map(StartupTaskState state) => state switch
+    public static AutoStartState Map(StartupTaskState state)
     {
-        StartupTaskState.Disabled => AutoStartState.Disabled,
-        StartupTaskState.Enabled => AutoStartState.Enabled,
-        StartupTaskState.EnabledByPolicy => AutoStartState.EnabledByPolicy,
-        StartupTaskState.DisabledByUser => AutoStartState.BlockedByUser,
-        StartupTaskState.DisabledByPolicy => AutoStartState.BlockedByPolicy,
-        _ => AutoStartState.Unavailable,
-    };
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17134)) return AutoStartState.Unavailable; // for CA1416, as above
+        return state switch
+        {
+            StartupTaskState.Disabled => AutoStartState.Disabled,
+            StartupTaskState.Enabled => AutoStartState.Enabled,
+            StartupTaskState.EnabledByPolicy => AutoStartState.EnabledByPolicy,
+            StartupTaskState.DisabledByUser => AutoStartState.BlockedByUser,
+            StartupTaskState.DisabledByPolicy => AutoStartState.BlockedByPolicy,
+            _ => AutoStartState.Unavailable,
+        };
+    }
 
     public async Task<AutoStartState> GetStateAsync()
     {
