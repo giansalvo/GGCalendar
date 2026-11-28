@@ -715,5 +715,17 @@
   "tray.exit": "Esci",
   "tray.tooltip": "GGCalendar",
   "tray.notice_title": "GGCalendar resta attivo",
-  "tray.notice_text": "Chiudendo la finestra GGCalendar non si chiude: resta attivo nell'area di notifica (accanto all'orologio) e continua a far suonare promemoria e sveglie. Per riaprirlo, fai clic sulla sua icona; per chiuderlo davvero, fai clic destro sull'icona e scegli «Esci»."
+  "tray.notice_text": "Chiudendo la finestra GGCalendar non si chiude: resta attivo nell'area di notifica (accanto all'orologio) e continua a far suonare promemoria e sveglie. Per riaprirlo, fai clic sulla sua icona; per chiuderlo davvero, fai clic destro sull'icona e scegli «Esci».",
+  "autostart.title": "Avvio con Windows",
+  "settings.autostart": "Avvia GGCalendar con Windows",
+  "settings.autostart_hint": "Parte nascosto nell'area di notifica (accanto all'orologio): promemoria e sveglie suonano senza aprirlo.",
+  "autostart.ask_title": "Avviare GGCalendar con Windows?",
+  "autostart.ask_text": "All'accensione del PC GGCalendar parte nascosto accanto all'orologio, così promemoria e sveglie suonano anche se non lo apri. Puoi cambiare scelta nelle Impostazioni.",
+  "autostart.ask_yes": "Avvia con Windows",
+  "autostart.ask_no": "No, grazie",
+  "autostart.blocked_user": "L'avvio è stato disattivato da Windows. Per riattivarlo apri Gestione attività, scheda App di avvio.",
+  "autostart.blocked_policy": "L'avvio è disattivato dall'amministratore del PC.",
+  "autostart.enabled_policy": "L'avvio è attivato dall'amministratore del PC.",
+  "autostart.unavailable": "Windows non permette di leggere o cambiare questa opzione.",
+  "autostart.not_changed": "Windows non ha modificato l'avvio automatico. Controlla in Gestione attività, scheda App di avvio."
 }

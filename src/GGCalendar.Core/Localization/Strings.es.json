@@ -715,5 +715,17 @@
   "tray.exit": "Salir",
   "tray.tooltip": "GGCalendar",
   "tray.notice_title": "GGCalendar sigue activo",
-  "tray.notice_text": "Al cerrar la ventana GGCalendar no se cierra: sigue activo en el área de notificación (junto al reloj) y continúa haciendo sonar recordatorios y alarmas. Para abrirlo de nuevo, haz clic en su icono; para cerrarlo del todo, haz clic derecho en el icono y elige «Salir»."
+  "tray.notice_text": "Al cerrar la ventana GGCalendar no se cierra: sigue activo en el área de notificación (junto al reloj) y continúa haciendo sonar recordatorios y alarmas. Para abrirlo de nuevo, haz clic en su icono; para cerrarlo del todo, haz clic derecho en el icono y elige «Salir».",
+  "autostart.title": "Inicio con Windows",
+  "settings.autostart": "Iniciar GGCalendar con Windows",
+  "settings.autostart_hint": "Se inicia oculto en el área de notificación (junto al reloj): los recordatorios y las alarmas suenan sin abrirlo.",
+  "autostart.ask_title": "¿Iniciar GGCalendar con Windows?",
+  "autostart.ask_text": "Al encender el PC, GGCalendar se inicia oculto junto al reloj, así los recordatorios y las alarmas suenan aunque no lo abras. Puedes cambiarlo en Ajustes.",
+  "autostart.ask_yes": "Iniciar con Windows",
+  "autostart.ask_no": "No, gracias",
+  "autostart.blocked_user": "Windows ha desactivado el inicio. Para activarlo de nuevo, abre el Administrador de tareas, Aplicaciones de arranque.",
+  "autostart.blocked_policy": "El inicio está desactivado por el administrador de este PC.",
+  "autostart.enabled_policy": "El inicio está activado por el administrador de este PC.",
+  "autostart.unavailable": "Windows no permite leer ni cambiar esta opción.",
+  "autostart.not_changed": "Windows no ha cambiado el inicio automático. Compruébalo en el Administrador de tareas, Aplicaciones de arranque."
 }

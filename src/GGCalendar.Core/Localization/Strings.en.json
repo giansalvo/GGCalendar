@@ -715,5 +715,17 @@
   "tray.exit": "Exit",
   "tray.tooltip": "GGCalendar",
   "tray.notice_title": "GGCalendar keeps running",
-  "tray.notice_text": "Closing the window does not quit GGCalendar: it keeps running in the notification area (next to the clock) and goes on ringing reminders and alarms. To open it again, click its icon; to quit it for good, right-click the icon and choose “Exit”."
+  "tray.notice_text": "Closing the window does not quit GGCalendar: it keeps running in the notification area (next to the clock) and goes on ringing reminders and alarms. To open it again, click its icon; to quit it for good, right-click the icon and choose “Exit”.",
+  "autostart.title": "Start with Windows",
+  "settings.autostart": "Start GGCalendar with Windows",
+  "settings.autostart_hint": "It starts hidden in the notification area (next to the clock): reminders and alarms ring without opening it.",
+  "autostart.ask_title": "Start GGCalendar with Windows?",
+  "autostart.ask_text": "When the PC starts, GGCalendar starts hidden next to the clock, so reminders and alarms ring even if you do not open it. You can change this in Settings.",
+  "autostart.ask_yes": "Start with Windows",
+  "autostart.ask_no": "No, thanks",
+  "autostart.blocked_user": "Windows has turned the startup off. To turn it on again, open Task Manager, Startup apps.",
+  "autostart.blocked_policy": "The startup is turned off by the administrator of this PC.",
+  "autostart.enabled_policy": "The startup is turned on by the administrator of this PC.",
+  "autostart.unavailable": "Windows does not allow reading or changing this option.",
+  "autostart.not_changed": "Windows did not change the automatic startup. Check Task Manager, Startup apps."
 }

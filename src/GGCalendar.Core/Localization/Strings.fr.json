@@ -715,5 +715,17 @@
   "tray.exit": "Quitter",
   "tray.tooltip": "GGCalendar",
   "tray.notice_title": "GGCalendar reste actif",
-  "tray.notice_text": "Fermer la fenêtre ne quitte pas GGCalendar : il reste actif dans la zone de notification (près de l'horloge) et continue de faire sonner rappels et alarmes. Pour le rouvrir, cliquez sur son icône ; pour le quitter vraiment, faites un clic droit sur l'icône et choisissez « Quitter »."
+  "tray.notice_text": "Fermer la fenêtre ne quitte pas GGCalendar : il reste actif dans la zone de notification (près de l'horloge) et continue de faire sonner rappels et alarmes. Pour le rouvrir, cliquez sur son icône ; pour le quitter vraiment, faites un clic droit sur l'icône et choisissez « Quitter ».",
+  "autostart.title": "Démarrage avec Windows",
+  "settings.autostart": "Démarrer GGCalendar avec Windows",
+  "settings.autostart_hint": "Il démarre masqué dans la zone de notification (près de l'horloge) : les rappels et les alarmes sonnent sans l'ouvrir.",
+  "autostart.ask_title": "Démarrer GGCalendar avec Windows ?",
+  "autostart.ask_text": "Au démarrage du PC, GGCalendar démarre masqué près de l'horloge, pour que les rappels et les alarmes sonnent même sans l'ouvrir. Vous pouvez changer ce choix dans les Paramètres.",
+  "autostart.ask_yes": "Démarrer avec Windows",
+  "autostart.ask_no": "Non, merci",
+  "autostart.blocked_user": "Windows a désactivé le démarrage. Pour le réactiver, ouvrez le Gestionnaire des tâches, Applications de démarrage.",
+  "autostart.blocked_policy": "Le démarrage est désactivé par l'administrateur de ce PC.",
+  "autostart.enabled_policy": "Le démarrage est activé par l'administrateur de ce PC.",
+  "autostart.unavailable": "Windows ne permet pas de lire ou de modifier cette option.",
+  "autostart.not_changed": "Windows n'a pas modifié le démarrage automatique. Vérifiez dans le Gestionnaire des tâches, Applications de démarrage."
 }

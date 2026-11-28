@@ -34,6 +34,11 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </Grid>
+                <StackPanel Spacing="4" IsVisible="{Binding ShowAutoStart}">
+                    <TextBlock Classes="section" Text="{loc:T autostart.title}" />
+                    <CheckBox AutomationProperties.AutomationId="Settings.StartWithWindows" Content="{loc:T settings.autostart}" IsChecked="{Binding StartWithWindows}" IsEnabled="{Binding CanChangeAutoStart}" />
+                    <TextBlock AutomationProperties.AutomationId="Settings.AutoStartHint" Classes="hint" Text="{Binding AutoStartHint}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
                 <TextBlock Classes="section" Text="{loc:T settings.calendar}" />
                 <Grid ColumnDefinitions="220,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
                     <TextBlock Text="{loc:T settings.day_start}" VerticalAlignment="Center" />

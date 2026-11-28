@@ -28,15 +28,16 @@ public sealed class SingleInstance : IDisposable
     /// <summary>
     /// Takes the place of the one copy, or, if another copy is already running, asks it to show its window and returns null.
     /// <paramref name="name"/> is the same for every copy of the app; the tests use their own.
+    /// <paramref name="askToShow"/> is false for a start made by Windows (issue #31), which must not bring the window up.
     /// </summary>
-    public static SingleInstance? TryAcquire(string name = DefaultName)
+    public static SingleInstance? TryAcquire(string name = DefaultName, bool askToShow = true)
     {
         var mutex = new Mutex(true, @"Local\" + name, out var first);
         var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\" + name + ".Show");
         if (!first)
         {
             // The signal stays set until the first copy takes it, even if that copy is still starting.
-            signal.Set();
+            if (askToShow) signal.Set();
             signal.Dispose();
             mutex.Dispose();
             return null;

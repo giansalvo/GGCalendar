@@ -12,10 +12,14 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // A second start only asks the first one to show its window (issue #30).
-        using var instance = SingleInstance.TryAcquire();
+        // Setup.exe asks to turn the start with Windows on or off (issue #31): it is done and nothing opens.
+        if (AutoStartSetup.TryRun(args, AutoStart.Create, () => new GGCalendar.Data.SettingsStore())) return;
+        var background = AutoStart.IsBackgroundStart(args);
+        // A second start only asks the first one to show its window (issue #30), unless Windows made it by itself.
+        using var instance = SingleInstance.TryAcquire(askToShow: !background);
         if (instance is null) return;
         App.Instance = instance;
+        App.BackgroundStart = background;
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

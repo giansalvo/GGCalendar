@@ -8,7 +8,7 @@
         <TextBlock Name="Heading" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
         <TextBlock Name="Message" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-            <Button AutomationProperties.AutomationId="Dialog.Cancel" Content="{loc:T common.cancel}" Click="OnCancel" IsCancel="True" />
+            <Button AutomationProperties.AutomationId="Dialog.Cancel" Name="CancelButton" Content="{loc:T common.cancel}" Click="OnCancel" IsCancel="True" />
             <Button AutomationProperties.AutomationId="Dialog.Ok" Name="OkButton" Classes="accent" Click="OnOk" />
         </StackPanel>
     </StackPanel>

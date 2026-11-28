@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>True once the person has been told that closing the window keeps GGCalendar running in the tray (issue #30); the message is shown only the first time.</summary>
     public bool TrayNoticeShown { get; set; }
 
+    /// <summary>True once the person has chosen whether GGCalendar starts with Windows (issue #31), in the setup, in the app or in the settings. The choice itself is in Windows, not here.</summary>
+    public bool AutoStartAsked { get; set; }
+
     public int DayStartHour { get; set; } = 7;
     public int DayEndHour { get; set; } = 22;
     public bool HideOutsideHours { get; set; }
