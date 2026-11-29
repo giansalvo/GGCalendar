@@ -346,7 +346,7 @@ public class ShortcutUiTests
         var button = Named<Button>(window, "AlarmsButton");
         Assert.False(button.IsEnabled);
         Key(window, PhysicalKey.A, RawInputModifiers.Control | RawInputModifiers.Shift);
-        Assert.False(button.Flyout!.IsOpen);
+        Assert.Empty(window.OwnedWindows.OfType<AlarmsWindow>());
 
         var calendar = vm.CreateLocalCalendar("Sveglie " + Guid.NewGuid().ToString("N")[..6]);
         try
@@ -358,8 +358,8 @@ public class ShortcutUiTests
             });
             await WaitForAsync(() => button.IsEnabled ? button : null, "la sveglia in attesa");
             Key(window, PhysicalKey.A, RawInputModifiers.Control | RawInputModifiers.Shift);
-            Assert.True(button.Flyout!.IsOpen);
-            button.Flyout.Hide();
+            var list = await WaitForAsync(() => window.OwnedWindows.OfType<AlarmsWindow>().FirstOrDefault(), "la finestra delle sveglie");
+            list.Close();
         }
         finally
         {

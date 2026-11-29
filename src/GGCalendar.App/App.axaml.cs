@@ -19,6 +19,8 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        // Every dialog fits the screen and opens in its middle (issue #115).
+        GGCalendar.App.Services.ScreenCentering.Register();
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -53,7 +55,7 @@ public partial class App : Application
             {
                 // Closing the window hides it in the tray (issue #30): the app ends only with "Esci", so the lifetime must not end with the window.
                 desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
-                _tray = new GGCalendar.App.Services.TrayController(main, store, () => desktop.Shutdown()) { BeforeShow = placement.Restore };
+                _tray = new GGCalendar.App.Services.TrayController(main, store, () => desktop.Shutdown()) { BeforeShow = placement.BeforeShow };
                 Instance.Activated += () => Avalonia.Threading.Dispatcher.UIThread.Post(_tray.Show);
                 Instance.StartListening();
             }

@@ -97,7 +97,7 @@ public class AlarmsUiTests
         var button = AlarmsButton(window);
         if (window.AlarmsList is not { } panel) throw new Xunit.Sdk.XunitException("La finestra delle sveglie non c'è.");
         if (!button.IsEffectivelyEnabled) throw new Xunit.Sdk.XunitException("Il pulsante delle sveglie è grigio.");
-        button.Flyout!.ShowAt(button); // what a click does (raising Click does not open the flyout)
+        if (!window.OwnedWindows.OfType<AlarmsWindow>().Any()) button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await PauseAsync(TimeSpan.FromMilliseconds(100));
         Dispatcher.UIThread.RunJobs();
         return panel;

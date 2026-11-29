@@ -25,6 +25,10 @@ public sealed class WindowPlacementKeeper
     private bool _maximized;
     private bool _restored;
     private bool _seen;
+    /// <summary>What the window had when it was hidden, until it has it back.</summary>
+    private WindowPlacement? _atHide;
+    /// <summary>True when Windows has been told it all before the showing.</summary>
+    private bool _prepared;
 
     /// <param name="screens">The screens; the tests give their own.</param>
     public WindowPlacementKeeper(MainWindow window, SettingsStore store, Func<IReadOnlyList<ScreenArea>>? screens = null)
@@ -40,9 +44,19 @@ public sealed class WindowPlacementKeeper
         window.PropertyChanged += (_, e) =>
         {
             if (e.Property == Window.WindowStateProperty) Dispatcher.UIThread.Post(Capture);
-            if (e.Property == Visual.IsVisibleProperty && !window.IsVisible) Save();
+            if (e.Property == Visual.IsVisibleProperty && !window.IsVisible)
+            {
+                Save();
+                // From now until it is given back, what Windows does to the window is not captured.
+                if (_restored && _normal is not null) _atHide ??= _normal with { Maximized = _maximized };
+            }
         };
-        window.Opened += (_, _) => _seen = true;
+        window.Opened += (_, _) =>
+        {
+            _seen = true;
+            // After the showing is over: Windows changes the size and the state of the window while it shows it.
+            if (_atHide is not null) Dispatcher.UIThread.Post(Reapply, DispatcherPriority.Background);
+        };
         window.Closing += (_, _) => Save();
     }
 
@@ -55,16 +69,98 @@ public sealed class WindowPlacementKeeper
         _normal = placement with { Maximized = false };
         _maximized = placement.Maximized;
         _window.WindowStartupLocation = WindowStartupLocation.Manual;
+        Apply(placement);
+        if (placement.Maximized) _window.WindowState = WindowState.Maximized;
+    }
+
+    /// <summary>To call before every showing of the window from the tray: the first one restores the saved placement.</summary>
+    public void BeforeShow()
+    {
+        if (!_restored) Restore();
+        else Prepare();
+    }
+
+    /// <summary>
+    /// Gets the hidden window ready, so that it appears as it was when it was hidden. Windows would give it the size and position from before it
+    /// was put against a side of the screen, also as the ones a maximized window goes back to, and could show a maximized window not maximized;
+    /// and the screens may have changed in the meantime.
+    /// </summary>
+    private void Prepare()
+    {
+        _prepared = false;
+        if (_atHide is not { } hidden || _window.IsVisible) return;
+        var screens = _screens();
+        if (WindowPlacementRules.Resolve(hidden, screens) is not { } placement) return;
+        // Set again also when it already has the value: a window maximized with its button is otherwise shown not maximized.
+        _window.WindowState = WindowState.Normal;
+        if (placement.Maximized) _window.WindowState = WindowState.Maximized;
+        else
+        {
+            _window.Width = placement.Width;
+            _window.Height = placement.Height;
+        }
+
+        // The screen of the title bar says the scale.
+        var screen = screens.FirstOrDefault(s => placement.X + 50 >= s.X && placement.X + 50 < s.Right && placement.Y + 10 >= s.Y && placement.Y + 10 < s.Bottom);
+        _prepared = NativePlacement.TrySetNormalBounds(_window, placement, screen.Scaling > 0 ? screen.Scaling : _window.RenderScaling);
+    }
+
+    /// <summary>
+    /// After the showing: if the window is not as it was when hidden, it is put right now (seen as a quick change). First the normal size and
+    /// position, then the maximized state.
+    /// </summary>
+    private void Reapply()
+    {
+        if (_atHide is not { } hidden || !_window.IsVisible) return; // hidden again: at the next showing
+        if (WindowPlacementRules.Resolve(hidden, _screens()) is not { } placement)
+        {
+            _atHide = null;
+            return;
+        }
+
+        _normal = placement with { Maximized = false };
+        _maximized = placement.Maximized;
+        if (_prepared && IsAs(placement))
+        {
+            _atHide = null;
+            return;
+        }
+
+        if (_window.WindowState != WindowState.Normal) _window.WindowState = WindowState.Normal;
+        Apply(placement);
+        // Posted: after the layout has given the window its size, which a maximized window would take instead of the whole screen.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_window.IsVisible) return;
+            if (placement.Maximized) _window.WindowState = WindowState.Maximized;
+            _atHide = null;
+        }, DispatcherPriority.Background);
+    }
+
+    private bool IsAs(WindowPlacement placement) => placement.Maximized
+        ? _window.WindowState == WindowState.Maximized
+        : _window.WindowState == WindowState.Normal
+            && Math.Abs(_window.Position.X - placement.X) <= 2 && Math.Abs(_window.Position.Y - placement.Y) <= 2
+            && Math.Abs(_window.ClientSize.Width - placement.Width) <= 2 && Math.Abs(_window.ClientSize.Height - placement.Height) <= 2;
+
+    private void Apply(WindowPlacement placement)
+    {
         // The position first: it says on which screen, so at which scale, the window is.
         _window.Position = new PixelPoint(placement.X, placement.Y);
+        // A property that already has the value does nothing, also when the window has another size: it is first set to the size of the window.
+        if (_window.IsVisible)
+        {
+            _window.Width = _window.ClientSize.Width;
+            _window.Height = _window.ClientSize.Height;
+        }
+
         _window.Width = placement.Width;
         _window.Height = placement.Height;
-        if (placement.Maximized) _window.WindowState = WindowState.Maximized;
     }
 
     private void Capture()
     {
-        if (!_restored || !_window.IsVisible) return;
+        if (!_restored || !_window.IsVisible || _atHide is not null) return;
         switch (_window.WindowState)
         {
             case WindowState.Normal:

@@ -41,6 +41,25 @@ public static class WindowPlacementRules
         return Initial(touched[0]) with { Maximized = saved.Maximized };
     }
 
+    /// <summary>
+    /// The biggest content a dialog can have on the screen, in scaled units: all the working area but the title bar, never under the minimum of
+    /// the dialog.
+    /// </summary>
+    public static (double Width, double Height) DialogLimit(ScreenArea screen, double minWidth = 0, double minHeight = 0) => (
+        Math.Max(minWidth, Math.Floor(screen.Width / screen.Scaling)),
+        Math.Max(minHeight, Math.Floor(screen.Height / screen.Scaling - TitleBarHeight)));
+
+    /// <summary>Where a dialog of this size goes: the middle of the screen; one bigger than the screen starts at its top left corner.</summary>
+    /// <param name="frameWidth">
+    /// The width of the window with the frame of Windows, when known: the borders at the sides are invisible and may go beyond the screen.
+    /// </param>
+    public static (int X, int Y) CentreDialog(double width, double height, ScreenArea screen, double? frameWidth = null)
+    {
+        var centred = Centre(new WindowPlacement(width, height, 0, 0), screen);
+        var x = frameWidth is { } frame && Pixels(width, screen) <= screen.Width ? screen.X + (screen.Width - Pixels(frame, screen)) / 2 : centred.X;
+        return (x, centred.Y);
+    }
+
     private static WindowPlacement Initial(ScreenArea screen)
     {
         var height = Math.Clamp(Math.Floor(screen.Height / screen.Scaling - TitleBarHeight), MinHeight, InitialHeight);

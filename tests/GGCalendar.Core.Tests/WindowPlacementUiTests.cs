@@ -11,13 +11,13 @@ using static GGCalendar.Core.Tests.Support.AppDriver;
 
 namespace GGCalendar.Core.Tests;
 
-/// <summary>T531-T536: the main window takes and saves its size and position (issue #115).</summary>
+/// <summary>T531-T536, T551, T552: the main window takes and saves its size and position (issue #115).</summary>
 [Collection(CollectionName)]
 public class WindowPlacementUiTests
 {
     private static readonly ScreenArea Screen = new(0, 0, 1920, 1032, 1, true);
 
-    private sealed record Rig(MainWindow Window, WindowPlacementKeeper Keeper, TrayController Tray, SettingsStore Store)
+    private sealed record Rig(MainWindow Window, WindowPlacementKeeper Keeper, TrayController Tray, SettingsStore Store, ScreenArea[] Screens)
     {
         public WindowPlacement? Saved => Store.Load().MainWindowPlacement;
     }
@@ -36,11 +36,12 @@ public class WindowPlacementUiTests
         MainWindow window;
         try { window = new MainWindow { DataContext = new MainViewModel(new CalendarStore()) }; }
         finally { MainWindow.GoogleFactory = null; }
-        var keeper = new WindowPlacementKeeper(window, store, () => [Screen]);
-        var tray = new TrayController(window, store, () => { }, withIcon: false) { BeforeShow = keeper.Restore };
+        ScreenArea[] screens = [Screen];
+        var keeper = new WindowPlacementKeeper(window, store, () => screens);
+        var tray = new TrayController(window, store, () => { }, withIcon: false) { BeforeShow = keeper.BeforeShow };
         try
         {
-            await test(new Rig(window, keeper, tray, store));
+            await test(new Rig(window, keeper, tray, store, screens));
         }
         finally
         {
@@ -178,6 +179,42 @@ public class WindowPlacementUiTests
         Assert.Equal(new Size(1200, 700), rig.Window.ClientSize);
         await Task.CompletedTask;
     });
+
+    [Fact]
+    [Trait("TestCase", "T551")]
+    public Task T551_ShownAgainTheWindowTakesWhatItHadWhenHidden() => WithWindowAsync(new WindowPlacement(1000, 600, 40, 50), async rig =>
+    {
+        Open(rig);
+        MoveAndResize(rig.Window, 0, 0, 950, 1000); // as put against the left side
+        rig.Window.WindowState = WindowState.Minimized;
+        Dispatcher.UIThread.RunJobs();
+        // What Windows does when it shows it again: the size and position from before.
+        MoveAndResize(rig.Window, 40, 50, 1000, 600);
+
+        Open(rig);
+
+        Assert.Equal(new Size(950, 1000), rig.Window.ClientSize);
+        Assert.Equal(new PixelPoint(0, 0), rig.Window.Position);
+        Hide(rig);
+        Assert.Equal(new WindowPlacement(950, 1000, 0, 0), rig.Saved);
+        await Task.CompletedTask;
+    });
+
+    [Fact]
+    [Trait("TestCase", "T552")]
+    public Task T552_ShownAgainAfterTheScreensChangedTheWindowFitsThem() => WithWindowAsync(new WindowPlacement(1500, 900, 200, 60), async rig =>
+        {
+            Open(rig);
+            Hide(rig);
+            rig.Screens[0] = new ScreenArea(0, 0, 1024, 720, 1, true);
+
+            Open(rig);
+
+            Assert.Equal(new Size(1024, 689), rig.Window.ClientSize);
+            Assert.InRange(rig.Window.Position.X, -8, 8);
+            Assert.InRange(rig.Window.Position.Y, 0, 8);
+            await Task.CompletedTask;
+        });
 
     [Fact]
     [Trait("TestCase", "T536")]
