@@ -1662,6 +1662,7 @@ public partial class MainWindow : Window
         result.SplashVersion = vm.Settings.SplashVersion;
         result.SyncSchema = vm.Settings.SyncSchema;
         result.TrayNoticeShown = vm.Settings.TrayNoticeShown;
+        result.MainWindowPlacement = vm.Settings.MainWindowPlacement;
         // Who has chosen here is not asked again at the next start.
         result.AutoStartAsked = vm.Settings.AutoStartAsked || model.AutoStartChanged;
         _store.Save(result);

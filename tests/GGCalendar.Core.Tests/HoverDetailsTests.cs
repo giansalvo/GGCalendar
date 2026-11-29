@@ -296,6 +296,7 @@ public class HoverDetailsTests
     public Task T394_InTheAgendaTheCardOpensOnTheMouseOverInTheFreeLaneAtTheRightAndClosesWhenTheMouseLeaves() => HeadlessApp.RunAsync(async () =>
     {
         var window = OpenApp();
+        window.Width = 1300; // wide enough for the card beside the list: at the initial width it covers it (issue #115)
         Dictionary<string, bool>? states = null;
         var hoverDelay = 100;
         try
