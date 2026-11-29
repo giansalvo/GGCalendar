@@ -19,6 +19,8 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        // Every dialog fits the screen and opens in its middle (issue #115).
+        GGCalendar.App.Services.ScreenCentering.Register();
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -39,7 +41,13 @@ public partial class App : Application
             // A hidden start does not use up the splash screen: it comes at the first start with the window.
             var splash = !background && GGCalendar.Data.SplashGate.Claim(store, settings, AppInfo.Version);
             var prompt = new GGCalendar.App.Services.AutoStartPrompt(autoStart, store);
-            GGCalendar.App.Services.AppStartup.Begin(main, background, splash, window => desktop.MainWindow = window, window => _ = prompt.RunAsync(window));
+            // The size and position of the window (issue #115): put back before it is first shown, saved when it is hidden or closed.
+            var placement = new GGCalendar.App.Services.WindowPlacementKeeper(main, store);
+            GGCalendar.App.Services.AppStartup.Begin(main, background, splash, window =>
+            {
+                placement.Restore();
+                desktop.MainWindow = window;
+            }, window => _ = prompt.RunAsync(window));
             // A window never shown is not closed by the end of the app: what it holds is released here.
             desktop.Exit += (_, _) => main.Release();
 
@@ -47,7 +55,7 @@ public partial class App : Application
             {
                 // Closing the window hides it in the tray (issue #30): the app ends only with "Esci", so the lifetime must not end with the window.
                 desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
-                _tray = new GGCalendar.App.Services.TrayController(main, store, () => desktop.Shutdown());
+                _tray = new GGCalendar.App.Services.TrayController(main, store, () => desktop.Shutdown()) { BeforeShow = placement.BeforeShow };
                 Instance.Activated += () => Avalonia.Threading.Dispatcher.UIThread.Post(_tray.Show);
                 Instance.StartListening();
             }

@@ -40,7 +40,6 @@ public sealed class AlarmsPanel : UserControl
     public AlarmsPanel(AlarmsViewModel model)
     {
         _model = model;
-        Width = 440;
         AutomationProperties.SetAutomationId(_stopAll, "Alarms.StopAll");
         _stopAll.Click += (_, _) => _model.StopAllRinging();
 
@@ -51,18 +50,22 @@ public sealed class AlarmsPanel : UserControl
 
         var scroll = new ScrollViewer
         {
-            MaxHeight = 480,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Content = _rows,
         };
         AutomationProperties.SetAutomationId(scroll, "Alarms.List");
 
-        var panel = new StackPanel { Margin = new Thickness(4) };
+        // The list takes the room left by the title and the note, whatever the height of the window is.
+        var separator = new Separator { Margin = new Thickness(0, 8, 0, 0) };
+        DockPanel.SetDock(header, Dock.Top);
+        DockPanel.SetDock(_note, Dock.Bottom);
+        DockPanel.SetDock(separator, Dock.Bottom);
+        var panel = new DockPanel { Margin = new Thickness(4) };
         panel.Children.Add(header);
-        panel.Children.Add(scroll);
-        panel.Children.Add(new Separator { Margin = new Thickness(0, 8, 0, 0) });
         panel.Children.Add(_note);
+        panel.Children.Add(separator);
+        panel.Children.Add(scroll);
         Content = panel;
 
         _timer.Tick += (_, _) => Rebuild();

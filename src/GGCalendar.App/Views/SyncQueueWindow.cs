@@ -33,7 +33,7 @@ public sealed class SyncQueueWindow : Window
     private readonly TextBlock _title = new() { FontSize = 18, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _cancelAll = new() { Padding = new Thickness(12, 5) };
     private readonly Button _retry = new() { Padding = new Thickness(14, 6) };
-    private readonly Button _close = new() { Padding = new Thickness(14, 6) };
+    private readonly Button _close = new() { Padding = new Thickness(14, 6), IsCancel = true }; // Esc closes the window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(15) };
 
     public SyncQueueWindow(GoogleSyncService google, MainViewModel main, Func<IReadOnlyList<QueuedEvent>, Task> cancel, Func<Task> retry)

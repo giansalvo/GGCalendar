@@ -32,6 +32,9 @@ public sealed class TrayController : IDisposable
     /// </summary>
     public Func<Window, Task> ShowNotice { get; set; } = window => new WarningWindow(L.T("tray.notice_title"), L.T("tray.notice_text")).ShowDialog(window);
 
+    /// <summary>Called before the window is shown again: after a hidden start it is the first time (issue #115).</summary>
+    public Action? BeforeShow { get; set; }
+
     /// <param name="shutdown">Quits the application (the lifetime's Shutdown; the tests put their own).</param>
     /// <param name="withIcon">False: no icon in the notification area (headless tests have no shell to put it in).</param>
     public TrayController(MainWindow window, SettingsStore store, Action shutdown, bool withIcon = true)
@@ -99,7 +102,8 @@ public sealed class TrayController : IDisposable
         // Minimizing goes to the tray too, not to the taskbar. The window is put back to normal first, so that the message of the first time
         // is shown over a window that can be seen, and so that it opens normal (not minimized) when it is shown again.
         if (e.Property != Window.WindowStateProperty || _exiting || _hiding || _window.WindowState != WindowState.Minimized) return;
-        _window.WindowState = WindowState.Normal;
+        // A maximized window stays maximized, so that it opens again as it was (issue #115).
+        _window.WindowState = e.OldValue is WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
         _ = HideAsync();
     }
 
@@ -138,7 +142,11 @@ public sealed class TrayController : IDisposable
     public void Show()
     {
         if (_exiting) return;
-        if (!_window.IsVisible) _window.Show();
+        if (!_window.IsVisible)
+        {
+            BeforeShow?.Invoke();
+            _window.Show();
+        }
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
         _window.Activate();
     }

@@ -18,6 +18,9 @@ public sealed class AppSettings
     /// <summary>True once the person has chosen whether GGCalendar starts with Windows (issue #31), in the setup, in the app or in the settings. The choice itself is in Windows, not here.</summary>
     public bool AutoStartAsked { get; set; }
 
+    /// <summary>The size and position of the main window the last time (issue #115); null: first start, or settings of an older version.</summary>
+    public WindowPlacement? MainWindowPlacement { get; set; }
+
     public int DayStartHour { get; set; } = 7;
     public int DayEndHour { get; set; } = 22;
     public bool HideOutsideHours { get; set; }

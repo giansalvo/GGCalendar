@@ -8,7 +8,7 @@
         x:Class="GGCalendar.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/GGCalendar.ico"
-        Width="1300" Height="780" MinWidth="900" MinHeight="500"
+        Width="900" Height="720" MinWidth="900" MinHeight="500"
         WindowStartupLocation="CenterScreen"
         Title="GGCalendar">
 
@@ -196,7 +196,7 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
                 <!-- MOCKUP of the pending alarms (issue #18): grey and not clickable when there are none. -->
-                <Button Name="AlarmsButton" AutomationProperties.AutomationId="Main.Alarms" Classes="nav" Padding="0" ToolTip.ShowOnDisabled="True">
+                <Button Name="AlarmsButton" AutomationProperties.AutomationId="Main.Alarms" Classes="nav" Padding="0" ToolTip.ShowOnDisabled="True" Click="OnOpenAlarms">
                     <Grid>
                         <TextBlock Name="AlarmsGlyph" Text="&#xE7ED;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -205,9 +205,6 @@
                             <TextBlock Name="AlarmsBadgeText" FontSize="10" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </Grid>
-                    <Button.Flyout>
-                        <Flyout Placement="BottomEdgeAlignedRight" />
-                    </Button.Flyout>
                 </Button>
                 <Button AutomationProperties.AutomationId="Main.SyncNow" Classes="nav" Padding="0" Click="OnSyncNow" IsEnabled="{Binding !IsSyncing}" Name="SyncButton">
                     <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"

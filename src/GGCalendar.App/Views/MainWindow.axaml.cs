@@ -191,6 +191,20 @@ public partial class MainWindow : Window
     private DispatcherTimer? _alarmsTimer;
     private AlarmsViewModel? _alarms;
     private AlarmsPanel? _alarmsPanel;
+    private AlarmsWindow? _alarmsWindow;
+
+    private async void OnOpenAlarms(object? sender, RoutedEventArgs e) => await OpenAlarmsAsync();
+
+    /// <summary>Opens the window with the list of the alarms (only one at a time).</summary>
+    private async Task OpenAlarmsAsync()
+    {
+        if (_alarmsPanel is not { } panel || _alarmsWindow is not null || !IsVisible) return;
+        var window = new AlarmsWindow(panel);
+        _alarmsWindow = window;
+        // At the closing itself, not when the dialog task ends: the next click must find the panel free.
+        window.Closed += (_, _) => _alarmsWindow = null;
+        await window.ShowDialog(this);
+    }
 
     private void SetUpAlarms(MainViewModel vm)
     {
@@ -199,10 +213,9 @@ public partial class MainWindow : Window
         _alarmsPanel = new AlarmsPanel(_alarms);
         _alarmsPanel.EventRequested += ev =>
         {
-            AlarmsButton.Flyout?.Hide();
+            _alarmsWindow?.Close();
             ShowDetails(ev, AlarmsButton, null);
         };
-        ((Flyout)AlarmsButton.Flyout!).Content = _alarmsPanel;
         _alarms.Changed += UpdateAlarmsButton;
         // The alarms that come into the 60 days ahead do not raise anything by themselves: the button follows the clock.
         _alarmsTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
@@ -1014,7 +1027,7 @@ public partial class MainWindow : Window
             case ShortcutCommand.Settings: OnOpenSettings(this, new RoutedEventArgs()); break;
             case ShortcutCommand.Search: OpenSearch(); break;
             case ShortcutCommand.View: vm.ViewModeIndex = shortcut.View; break;
-            case ShortcutCommand.Alarms: if (AlarmsButton.IsEnabled) AlarmsButton.Flyout?.ShowAt(AlarmsButton); break;
+            case ShortcutCommand.Alarms: if (AlarmsButton.IsEnabled) _ = OpenAlarmsAsync(); break;
             case ShortcutCommand.Weekends: vm.ShowWeekends = !vm.ShowWeekends; break;
             case ShortcutCommand.Help: _ = new ShortcutsWindow().ShowDialog(this); break;
             case ShortcutCommand.About: OnOpenAbout(this, new RoutedEventArgs()); break;
@@ -1662,6 +1675,7 @@ public partial class MainWindow : Window
         result.SplashVersion = vm.Settings.SplashVersion;
         result.SyncSchema = vm.Settings.SyncSchema;
         result.TrayNoticeShown = vm.Settings.TrayNoticeShown;
+        result.MainWindowPlacement = vm.Settings.MainWindowPlacement;
         // Who has chosen here is not asked again at the next start.
         result.AutoStartAsked = vm.Settings.AutoStartAsked || model.AutoStartChanged;
         _store.Save(result);
