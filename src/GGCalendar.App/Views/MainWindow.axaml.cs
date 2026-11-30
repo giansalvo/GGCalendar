@@ -136,6 +136,7 @@ public partial class MainWindow : Window
             };
             _scheduler = new ReminderScheduler(() => vm.ExpandedBetween(DateTime.Now.AddDays(-1), DateTime.Now + ReminderScheduler.Window, visibleOnly: false), isVisible: vm.IsCalendarVisible, now: ReminderClock) { Enabled = vm.Settings.NotificationsEnabled };
             _scheduler.Fired += OnReminderFired;
+            _scheduler.Checked += CloseEndedNotifications;
             vm.DayShown += ShowDayInMiniCalendar;
             ShowDayInMiniCalendar(vm.SelectedDate ?? DateTime.Today); // the view of the settings was chosen before the line above
             vm.EventsChanged += _scheduler.Invalidate;
@@ -187,6 +188,8 @@ public partial class MainWindow : Window
     /// <summary>The window of the alarms that the button opens, once the window is open.</summary>
     public AlarmsPanel? AlarmsList => _alarmsPanel;
     private readonly Dictionary<string, ReminderNotificationWindow> _alarmToasts = [];
+    // The notifications on screen (not the alarms), which close by themselves when their event ends (issue #114).
+    private readonly Dictionary<ReminderNotificationWindow, DueReminder> _popupToasts = [];
     private SoundService? _alarmPlayer;
     private DispatcherTimer? _alarmLimit;
     private DispatcherTimer? _alarmsTimer;
@@ -435,6 +438,7 @@ public partial class MainWindow : Window
                 _alarmToasts.Remove(due.Key);
                 _ringer.Remove(due.Key);
             }
+            else _popupToasts.Remove(toast);
 
             if (toast.Result == ReminderAction.Snooze) SnoozeReminder(vm, due, toast.SnoozeMinutes);
         };
@@ -443,15 +447,28 @@ public partial class MainWindow : Window
             _alarmToasts[due.Key] = toast;
             _ringer.Add(due, sound);
         }
+        else _popupToasts[toast] = due;
 
         toast.Show();
     }
 
-    /// <summary>Puts the reminder off and says when it comes back, so that a length chosen by mistake is noticed.</summary>
+    /// <summary>Closes the notifications whose event is over, without a word; the alarms stay until they are turned off.</summary>
+    private void CloseEndedNotifications()
+    {
+        if (_scheduler is not { } scheduler) return;
+        var now = scheduler.Now;
+        foreach (var toast in _popupToasts.Where(p => scheduler.EndOf(p.Value) <= now).Select(p => p.Key).ToList()) toast.Close();
+    }
+
+    /// <summary>
+    /// Puts the reminder off and says when it comes back, so that a length chosen by mistake is noticed. Nothing is said of a notification
+    /// put off past the end of its event: it will not come back.
+    /// </summary>
     private void SnoozeReminder(MainViewModel vm, DueReminder due, int minutes)
     {
         _scheduler?.Snooze(due, TimeSpan.FromMinutes(minutes));
         var back = (ReminderClock?.Invoke() ?? DateTime.Now).AddMinutes(minutes);
+        if (due.Reminder.Method != ReminderMethod.Alarm && _scheduler?.EndOf(due) <= back) return;
         var time = back.ToString(vm.Settings.Use24HourClock ? "HH:mm" : "h:mm tt", L.Culture);
         vm.SetStatus(Msg.Of("reminder.snoozed_status", time, string.IsNullOrWhiteSpace(due.Event.Title) ? L.T("common.untitled") : due.Event.Title));
     }
