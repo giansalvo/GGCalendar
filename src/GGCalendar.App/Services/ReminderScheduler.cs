@@ -37,6 +37,7 @@ public sealed class ReminderScheduler : IDisposable
     private DateTime _cachedAt;
     private DateTime _savedAt;
     private bool _enabled = true;
+    private bool _suspended;
 
     /// <param name="events">All the events (also of hidden calendars) from a day ago to <see cref="Window"/> ahead.</param>
     /// <param name="isVisible">Whether the calendar with the given id is shown (null = all are).</param>
@@ -65,6 +66,22 @@ public sealed class ReminderScheduler : IDisposable
             if (_enabled == value) return;
             _enabled = value;
             PendingChanged?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Nothing shows for now (incognito mode, issue #119), apart from <see cref="Enabled"/>: what comes due is held and shows when the
+    /// suspension ends, if its event is not over, going back no more than a day, as when the app starts. With the notifications off
+    /// it is lost as always.
+    /// </summary>
+    public bool Suspended
+    {
+        get => _suspended;
+        set
+        {
+            if (_suspended == value) return;
+            _suspended = value;
+            if (!value && _state.LastCheck < _now() - CatchUp) _state.LastCheck = _now() - CatchUp;
         }
     }
 
@@ -136,10 +153,11 @@ public sealed class ReminderScheduler : IDisposable
     {
         var now = _now();
         var after = _state.LastCheck;
-        _state.LastCheck = now;
+        // While suspended the time of the last check stands still: the first check after it finds what was held.
+        if (!Enabled || !Suspended) _state.LastCheck = now;
         var dirty = false;
 
-        if (Enabled)
+        if (Enabled && !Suspended)
         {
             foreach (var due in ReminderCalculator.Due(Candidates(now), after, now))
             {

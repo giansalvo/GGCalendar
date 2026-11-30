@@ -297,6 +297,7 @@
   "main.edit_calendar": "Modifier l'agenda…",
   "main.export_calendar": "Exporter l'agenda en .ics…",
   "main.import_here": "Importer un fichier .ics ici…",
+  "main.incognito": "Mode incognito",
   "main.kind_google": "Google",
   "main.kind_local": "Sur ce PC",
   "main.kind_public": "Lecture seule",

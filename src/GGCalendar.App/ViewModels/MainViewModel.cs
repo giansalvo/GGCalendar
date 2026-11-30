@@ -319,7 +319,13 @@ public sealed partial class MainViewModel : ViewModelBase
             // The account's own calendar first, then the others by name.
             items = items.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             _calendars.AddRange(items);
-            Accounts.Add(new AccountGroup(g.Key, items));
+            // The list is made again at every reload: each group keeps being open or folded as it was.
+            var group = new AccountGroup(g.Key, items) { IsExpanded = IsOpenNow(g.Key) };
+            group.PropertyChanged += (_, a) =>
+            {
+                if (a.PropertyName == nameof(AccountGroup.IsExpanded)) RememberFolding(group);
+            };
+            Accounts.Add(group);
         }
 
         _allEvents.Clear();
@@ -465,8 +471,55 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Raised when the small calendar must show a day: on every change of the selected day or of the view, and always on Today and on a choice of a month or year in it (even when the day does not change).</summary>
     public event Action<DateTime>? DayShown;
 
+    /// <summary>Incognito mode (issue #119), kept in the settings; the views and the agenda follow it at once.</summary>
+    [ObservableProperty] public partial bool IncognitoMode { get; set; }
+
+    partial void OnIncognitoModeChanged(bool value)
+    {
+        Settings.Incognito = value;
+        _openedInIncognito.Clear(); // switching the mode on folds everything again
+        ShowFolding();
+        Refresh();
+    }
+
+    // The groups opened while the incognito mode is on: they stay open until it is switched or the app closes, and are not saved.
+    private readonly HashSet<string> _openedInIncognito = [];
+    private bool _showingFolding;
+
+    /// <summary>The choice of the groups folded away changed: it is to be saved.</summary>
+    public event Action? FoldingChanged;
+
+    private bool IsOpenNow(string account) => IncognitoMode ? _openedInIncognito.Contains(account) : !Settings.FoldedAccounts.Contains(account);
+
+    /// <summary>Opens or folds each group as it must be now, without taking it for a choice of the user.</summary>
+    private void ShowFolding()
+    {
+        _showingFolding = true;
+        foreach (var group in Accounts) group.IsExpanded = IsOpenNow(group.AccountName);
+        _showingFolding = false;
+    }
+
+    /// <summary>The user opened or folded a group.</summary>
+    private void RememberFolding(AccountGroup group)
+    {
+        if (_showingFolding) return;
+        if (IncognitoMode)
+        {
+            if (group.IsExpanded) _openedInIncognito.Add(group.AccountName);
+            else _openedInIncognito.Remove(group.AccountName);
+            return;
+        }
+
+        var folded = Settings.FoldedAccounts;
+        folded.Remove(group.AccountName);
+        if (!group.IsExpanded) folded.Add(group.AccountName);
+        FoldingChanged?.Invoke();
+    }
+
     partial void OnSettingsChanged(AppSettings value)
     {
+        IncognitoMode = value.Incognito;
+        ShowFolding();
         OnPropertyChanged(nameof(ShowWeekends));
         FirstHour = value.HideOutsideHours ? value.DayStartHour : 0;
         LastHour = value.HideOutsideHours ? value.DayEndHour : 24;
@@ -1070,7 +1123,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 .OrderBy(e => !e.IsAllDay).ThenBy(e => e.Start)
                 .Select(e => new AgendaItem(e,
                     e.IsAllDay ? L.T("common.all_day") : $"{e.Start.ToString(fmt, Culture)} – {e.End.ToString(fmt, Culture)}",
-                    string.IsNullOrWhiteSpace(e.Title) ? L.T("common.untitled") : e.Title,
+                    IncognitoMode ? "" : string.IsNullOrWhiteSpace(e.Title) ? L.T("common.untitled") : e.Title,
                     e.ColorHex ?? (CalendarColors.TryGetValue(e.CalendarId, out var c) ? c : "#1A73E8"),
                     SecondZoneText(e)))
                 .ToList();

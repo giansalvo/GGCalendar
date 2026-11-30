@@ -35,6 +35,10 @@ public sealed class AllDayStrip : Control
     public static readonly StyledProperty<double> GutterProperty =
         AvaloniaProperty.Register<AllDayStrip, double>(nameof(Gutter), WeekGrid.BaseGutter);
 
+    /// <summary>The titles of the events are not written (incognito mode, issue #119).</summary>
+    public static readonly StyledProperty<bool> HideTitlesProperty =
+        AvaloniaProperty.Register<AllDayStrip, bool>(nameof(HideTitles));
+
     public static readonly StyledProperty<bool> DimPastProperty =
         AvaloniaProperty.Register<AllDayStrip, bool>(nameof(DimPast), true);
 
@@ -43,9 +47,10 @@ public sealed class AllDayStrip : Control
 
     static AllDayStrip()
     {
-        AffectsRender<AllDayStrip>(WeekStartProperty, EventsProperty, CalendarColorsProperty, DayCountProperty, DimPastProperty, GutterProperty);
+        AffectsRender<AllDayStrip>(HideTitlesProperty, WeekStartProperty, EventsProperty, CalendarColorsProperty, DayCountProperty, DimPastProperty, GutterProperty);
     }
 
+    public bool HideTitles { get => GetValue(HideTitlesProperty); set => SetValue(HideTitlesProperty, value); }
     public bool DimPast { get => GetValue(DimPastProperty); set => SetValue(DimPastProperty, value); }
     public double Gutter { get => GetValue(GutterProperty); set => SetValue(GutterProperty, value); }
 
@@ -209,6 +214,7 @@ public sealed class AllDayStrip : Control
             using var fade = context.PushOpacity(DimPast && ev.End <= DateTime.Now ? 0.5 : 1.0);
             var pen = EventKey.Of(ev) == _selection ? new Pen(dark ? Brushes.White : Brushes.Black, 2.5) : null;
             context.DrawRectangle(new SolidColorBrush(Color.Parse(hex)), pen, rect, 5, 5);
+            if (HideTitles) continue;
             using (context.PushClip(rect.Deflate(new Thickness(6, 0))))
             {
                 var text = new FormattedText(string.IsNullOrEmpty(ev.Title) ? L.T("common.untitled") : ev.Title,

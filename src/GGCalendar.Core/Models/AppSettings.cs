@@ -21,6 +21,18 @@ public sealed class AppSettings
     /// <summary>The size and position of the main window the last time (issue #115); null: first start, or settings of an older version.</summary>
     public WindowPlacement? MainWindowPlacement { get; set; }
 
+    /// <summary>
+    /// Incognito mode (issue #119): the views hide the titles and the card of the events, and no reminder or alarm shows. Not in the
+    /// window of the settings: only its button and Ctrl+H change it.
+    /// </summary>
+    public bool Incognito { get; set; }
+
+    /// <summary>
+    /// The accounts whose calendars are folded away in the list at the left, by the name of the account. It is the choice made with the
+    /// incognito mode off: while that is on every group shows folded and this does not change.
+    /// </summary>
+    public List<string> FoldedAccounts { get; set; } = [];
+
     public int DayStartHour { get; set; } = 7;
     public int DayEndHour { get; set; } = 22;
     public bool HideOutsideHours { get; set; }

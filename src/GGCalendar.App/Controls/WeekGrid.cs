@@ -56,6 +56,10 @@ public sealed class WeekGrid : Control
     public static readonly StyledProperty<bool> Use24HourProperty =
         AvaloniaProperty.Register<WeekGrid, bool>(nameof(Use24Hour), true);
 
+    /// <summary>The titles of the events are not written (incognito mode, issue #119).</summary>
+    public static readonly StyledProperty<bool> HideTitlesProperty =
+        AvaloniaProperty.Register<WeekGrid, bool>(nameof(HideTitles));
+
     public static readonly StyledProperty<bool> DimPastProperty =
         AvaloniaProperty.Register<WeekGrid, bool>(nameof(DimPast), true);
 
@@ -119,7 +123,7 @@ public sealed class WeekGrid : Control
 
     static WeekGrid()
     {
-        AffectsRender<WeekGrid>(WeekStartProperty, EventsProperty, CalendarColorsProperty, DayCountProperty,
+        AffectsRender<WeekGrid>(HideTitlesProperty, WeekStartProperty, EventsProperty, CalendarColorsProperty, DayCountProperty,
             FirstHourProperty, LastHourProperty, Use24HourProperty, DimPastProperty, GutterProperty, SecondZoneProperty);
     }
 
@@ -142,6 +146,7 @@ public sealed class WeekGrid : Control
     public int DefaultMinutes { get => GetValue(DefaultMinutesProperty); set => SetValue(DefaultMinutesProperty, value); }
     public int FirstHour { get => GetValue(FirstHourProperty); set => SetValue(FirstHourProperty, value); }
     public int LastHour { get => GetValue(LastHourProperty); set => SetValue(LastHourProperty, value); }
+    public bool HideTitles { get => GetValue(HideTitlesProperty); set => SetValue(HideTitlesProperty, value); }
     public bool DimPast { get => GetValue(DimPastProperty); set => SetValue(DimPastProperty, value); }
     public bool Use24Hour { get => GetValue(Use24HourProperty); set => SetValue(Use24HourProperty, value); }
     public double Gutter { get => GetValue(GutterProperty); set => SetValue(GutterProperty, value); }
@@ -512,7 +517,8 @@ public sealed class WeekGrid : Control
             {
                 var showTime = rect.Height >= 38;
                 var time = Text($"{FormatTime(ev.Start)} - {FormatTime(ev.End)}", 11, new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)));
-                var title = Text(string.IsNullOrEmpty(ev.Title) ? L.T("common.untitled") : ev.Title, 12, Brushes.White, FontWeight.SemiBold);
+                // A hidden title keeps its line empty, so that the time stays where it is.
+                var title = Text(HideTitles ? " " : string.IsNullOrEmpty(ev.Title) ? L.T("common.untitled") : ev.Title, 12, Brushes.White, FontWeight.SemiBold);
                 // The title wraps over as many whole lines as fit above the time; the last visible line ends with "…".
                 var lineHeight = title.Height;
                 var lines = Math.Max(1, Math.Floor((inner.Height - (showTime ? time.Height : 0)) / lineHeight));
