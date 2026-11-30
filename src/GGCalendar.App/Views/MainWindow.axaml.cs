@@ -164,6 +164,7 @@ public partial class MainWindow : Window
         _debounce?.Stop();
         _syncTimer?.Stop();
         _retryTimer?.Stop();
+        _offlineRetryTimer?.Stop();
         _subscriptionTimer?.Stop();
     }
 
@@ -495,7 +496,12 @@ public partial class MainWindow : Window
         if (_syncTimer is null || Vm is not { } vm) return;
         _syncTimer.Stop();
         var minutes = vm.Settings.SyncIntervalMinutes;
-        if (minutes <= 0) return;
+        if (minutes <= 0)
+        {
+            _offlineRetryTimer?.Stop();
+            return;
+        }
+
         _syncTimer.Interval = TimeSpan.FromMinutes(minutes);
         _syncTimer.Start();
     }
@@ -561,6 +567,7 @@ public partial class MainWindow : Window
             finished = true;
             progress?.Close();
             _syncCts = null;
+            SetOfflineRetry(result.Offline && result.Pending > 0);
             if (result.Changed) await vm.ReloadAsync();
             var conflicts = result.Conflicts.Count > 0 ? Msg.Of("status.conflicts", Msg.JoinWith(" | ", result.Conflicts)) : Msg.Literal("");
             var waiting = result.Pending > 0
@@ -598,6 +605,41 @@ public partial class MainWindow : Window
             _google.Gate.Release();
             RefreshQueueIndicator();
         }
+    }
+
+    private DispatcherTimer? _offlineRetryTimer;
+
+    /// <summary>How long after a sync that could not reach Google the waiting changes are sent again (issue #113).</summary>
+    public static TimeSpan OfflineRetryDelay { get; set; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>The period of the automatic sync; null when it never runs.</summary>
+    public TimeSpan? SyncPeriod => _syncTimer is { IsEnabled: true } timer ? timer.Interval : null;
+
+    /// <summary>The wait before the changes written offline are sent again; null when no new attempt is planned.</summary>
+    public TimeSpan? OfflineRetryPeriod => _offlineRetryTimer is { IsEnabled: true } timer ? timer.Interval : null;
+
+    /// <summary>
+    /// After each sync: with changes waiting because Google could not be reached, tries again sooner than the sync interval would. The
+    /// timer goes on until a sync says it is not needed, so an attempt that cannot start (another sync, the queue window) is not lost.
+    /// With the sync set to "never" nothing is sent by itself.
+    /// </summary>
+    private void SetOfflineRetry(bool needed)
+    {
+        _offlineRetryTimer?.Stop();
+        if (!needed || _released || Vm is not { } vm || vm.Settings.SyncIntervalMinutes <= 0) return;
+        if (_offlineRetryTimer is null)
+        {
+            _offlineRetryTimer = new DispatcherTimer();
+            _offlineRetryTimer.Tick += async (_, _) =>
+            {
+                // The queue may have been emptied meanwhile (changes cancelled, account disconnected).
+                if (_google.CountQueuedEvents() == 0) _offlineRetryTimer.Stop();
+                else await SyncAsync();
+            };
+        }
+
+        _offlineRetryTimer.Interval = OfflineRetryDelay;
+        _offlineRetryTimer.Start();
     }
 
     /// <summary>Google asked to slow down: try again when it said, whatever the sync interval is.</summary>

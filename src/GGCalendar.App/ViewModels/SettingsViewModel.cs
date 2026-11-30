@@ -93,13 +93,17 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] public partial string GoogleClientId { get; set; }
     [ObservableProperty] public partial string GoogleClientSecret { get; set; }
 
-    public static readonly int[] SyncIntervalOptions = [0, 1, 2, 5, 10, 15, 30, 60];
-    public string[] SyncIntervalLabels { get; } =
-        [L.T("settings.sync_never"), .. SyncIntervalOptions.Skip(1).Select(m => L.N("settings.sync_every", m))];
+    public static readonly int[] SyncIntervalOptions = [.. AppSettings.SyncIntervalChoices];
+    public string[] SyncIntervalLabels { get; } = SyncIntervalOptions.Select(m => m switch
+    {
+        0 => L.T("settings.sync_never"),
+        < 60 => L.N("settings.sync_every", m),
+        _ => L.N("settings.sub_every_hour", m / 60),
+    }).ToArray();
     [ObservableProperty] public partial int SyncIntervalIndex { get; set; }
 
     /// <summary>How often the public calendars are downloaded again (minutes; 0 = only by hand).</summary>
-    public static readonly int[] SubscriptionIntervalOptions = [0, 15, 30, 60, 120, 360, 720, 1440];
+    public static readonly int[] SubscriptionIntervalOptions = [.. AppSettings.SubscriptionIntervalChoices];
 
     public string[] SubscriptionIntervalLabels { get; } = SubscriptionIntervalOptions.Select(m => m switch
     {

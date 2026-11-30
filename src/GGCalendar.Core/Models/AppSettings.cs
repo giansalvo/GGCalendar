@@ -72,11 +72,37 @@ public sealed class AppSettings
     /// <summary>Optional override of the embedded Google OAuth client (advanced).</summary>
     public string? GoogleClientId { get; set; }
     public string? GoogleClientSecret { get; set; }
-    /// <summary>Intervallo di sincronizzazione automatica in minuti; 0 = mai.</summary>
-    public int SyncIntervalMinutes { get; set; } = 5;
+    /// <summary>The intervals of the automatic sync the person can choose, in minutes, from the shortest; 0 = never (issue #113).</summary>
+    public static readonly IReadOnlyList<int> SyncIntervalChoices = [0, 15, 30, 60, 120];
 
-    /// <summary>How often the public calendars (by address) are downloaded again, in minutes; 0 = only by hand.</summary>
-    public int SubscriptionIntervalMinutes { get; set; } = 30;
+    /// <summary>The intervals of the refresh of the public calendars the person can choose, in minutes, from the shortest; 0 = only by hand.</summary>
+    public static readonly IReadOnlyList<int> SubscriptionIntervalChoices = [0, 30, 60, 120, 360, 720, 1440];
+
+    public const int DefaultSyncIntervalMinutes = 15;
+    public const int DefaultSubscriptionIntervalMinutes = 60;
+
+    private int _syncIntervalMinutes = DefaultSyncIntervalMinutes;
+    private int _subscriptionIntervalMinutes = DefaultSubscriptionIntervalMinutes;
+
+    /// <summary>
+    /// Intervallo di sincronizzazione automatica in minuti; 0 = mai. A value that is not a choice (saved by an older version, or written
+    /// by hand) becomes the next longer choice, or the longest one.
+    /// </summary>
+    public int SyncIntervalMinutes
+    {
+        get => _syncIntervalMinutes;
+        set => _syncIntervalMinutes = ToChoice(value, SyncIntervalChoices);
+    }
+
+    /// <summary>How often the public calendars (by address) are downloaded again, in minutes; 0 = only by hand. Kept to a choice like <see cref="SyncIntervalMinutes"/>.</summary>
+    public int SubscriptionIntervalMinutes
+    {
+        get => _subscriptionIntervalMinutes;
+        set => _subscriptionIntervalMinutes = ToChoice(value, SubscriptionIntervalChoices);
+    }
+
+    private static int ToChoice(int minutes, IReadOnlyList<int> choices) =>
+        minutes <= 0 ? 0 : choices.FirstOrDefault(c => c >= minutes, choices[^1]);
 
     /// <summary>Calendars the search looks in: 0 = the ones shown, 1 = all, 2 = the ones in <see cref="SearchCalendarIds"/>.</summary>
     public int SearchScope { get; set; }
