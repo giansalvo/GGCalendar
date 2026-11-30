@@ -12,7 +12,8 @@ namespace GGCalendar.App.Services;
 /// <summary>
 /// Polls the event list and raises <see cref="Fired"/> when a reminder becomes due. Shown and snoozed reminders
 /// are persisted, so a restart neither repeats them nor loses them, and reminders missed while the app was closed are shown.
-/// A reminder of a hidden calendar does not ring (a snoozed one does, as on Android). It also tells the alarms waiting to ring
+/// A reminder of a hidden calendar does not ring (a snoozed one does, as on Android). A snoozed notification of an event that is over
+/// does not come back, while a snoozed alarm always does (issue #114). It also tells the alarms waiting to ring
 /// (<see cref="Pending"/>) and cancels one of them (<see cref="Skip"/>).
 /// </summary>
 public sealed class ReminderScheduler : IDisposable
@@ -72,6 +73,9 @@ public sealed class ReminderScheduler : IDisposable
     /// <summary>The list of the pending alarms may be different: an alarm rang, was cancelled or snoozed, or the events or the calendars shown changed.</summary>
     public event Action? PendingChanged;
 
+    /// <summary>A check has ended (also with the notifications off): what is on screen can be looked at again.</summary>
+    public event Action? Checked;
+
     public void Start()
     {
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
@@ -95,6 +99,17 @@ public sealed class ReminderScheduler : IDisposable
         _state.Snoozed.Add(new SnoozedReminder(_now() + delay, reminder));
         Save(_now());
         PendingChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// When the event of a reminder ends: as the event is now, or, when that occurrence is no longer there (deleted, moved, ended more
+    /// than a day ago), as it was when the reminder came.
+    /// </summary>
+    public DateTime EndOf(DueReminder reminder)
+    {
+        var then = reminder.Event;
+        var current = Candidates(_now()).FirstOrDefault(e => !e.IsCancelled && e.Id == then.Id && e.Start == then.Start);
+        return (current ?? then).End;
     }
 
     /// <summary>The alarms waiting to ring: the planned ones of the shown calendars (next <see cref="PendingAlarms.Horizon"/>, no more than <see cref="PendingAlarms.MaxListed"/>) and the snoozed ones, soonest first.</summary>
@@ -145,7 +160,10 @@ public sealed class ReminderScheduler : IDisposable
                 _state.Snoozed.Remove(s);
                 dirty = true;
                 // The event may be gone (deleted or moved) while the reminder was put off.
-                if (existing.Contains((s.Reminder.Event.Id, s.Reminder.Event.Start))) Fired?.Invoke(s.Reminder);
+                if (!existing.Contains((s.Reminder.Event.Id, s.Reminder.Event.Start))) continue;
+                // A notification is worth showing only while its event is not over; an alarm was put off by choice and comes back anyway.
+                if (s.Reminder.Reminder.Method != ReminderMethod.Alarm && EndOf(s.Reminder) <= now) continue;
+                Fired?.Invoke(s.Reminder);
             }
         }
 
@@ -158,6 +176,7 @@ public sealed class ReminderScheduler : IDisposable
 
         if (dirty || now - _savedAt > SaveEvery) Save(now);
         if (dirty) PendingChanged?.Invoke();
+        Checked?.Invoke();
     }
 
     private IReadOnlyList<CalendarEvent> Candidates(DateTime now)
