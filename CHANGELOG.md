@@ -11,7 +11,8 @@ Le modifiche di GGCalendar da una versione alla successiva, dalla più recente.
 - Le finestre si adattano allo schermo; la principale ricorda dimensione e posizione, le altre si aprono al centro;
 - Aumentati i tempi di sincronizzazione per ridurre il traffico dati;
 - Le modifiche fatte senza rete vengono inviate di nuovo ogni 5 minuti, finché Google non risponde;
-- I promemoria di eventi aperti si chiudono alla fine dell'evento.
+- I promemoria aperti si chiudono alla fine dell'evento;
+- Modalità incognito (Ctrl+H): nasconde titoli e calendari e sospende promemoria e sveglie.
 
 ## 1.0.5 (25/11/2026)
 
