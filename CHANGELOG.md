@@ -2,6 +2,17 @@
 
 Le modifiche di GGCalendar da una versione alla successiva, dalla più recente.
 
+## 1.0.x (xx/11/2026)
+
+- Il calendario piccolo mostra i mesi nella vista mese e gli anni nella vista anno;
+- Scorciatoie da tastiera per tutte le viste (F1 per help);
+- Corretto un crash casuale legato alla riproduzione di sveglie e suoni;
+- Avvio con Windows, nascosto nell'area di notifica: si attiva all'installazione o dalle impostazioni;
+- Le finestre si adattano allo schermo; la principale ricorda dimensione e posizione, le altre si aprono al centro;
+- Aumentati i tempi di sincronizzazione per ridurre il traffico dati;
+- Le modifiche fatte senza rete vengono inviate di nuovo ogni 5 minuti, finché Google non risponde;
+- I promemoria di eventi aperti si chiudono alla fine dell'evento.
+
 ## 1.0.5 (25/11/2026)
 
 - Visualizza anteprima di un evento al passare del mouse;
