@@ -243,17 +243,25 @@
         <Border DockPanel.Dock="Left" Width="340" Padding="12,0">
             <DockPanel>
                 <!-- A single button: it opens the menu where the thing to create is chosen. -->
-                <Button AutomationProperties.AutomationId="Main.Create" Name="CreateButton" DockPanel.Dock="Top" Content="{loc:T main.create}" Padding="16,6" CornerRadius="18" Margin="0,4,0,16">
-                    <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                            <MenuItem AutomationProperties.AutomationId="Menu.CreateEvent" Name="CreateEventItem" Header="{loc:T main.create_event}" Click="OnNewEvent" />
-                            <MenuItem AutomationProperties.AutomationId="Menu.CreateLocalCalendar" Name="CreateLocalCalendarItem" Header="{loc:T main.create_local_calendar}" Click="OnNewLocalCalendar" />
-                            <MenuItem AutomationProperties.AutomationId="Menu.CreateGoogleCalendar" Name="CreateGoogleCalendarItem" Header="{loc:T main.create_google_calendar}" Click="OnNewGoogleCalendar" IsEnabled="{Binding HasGoogleAccounts}"
-                                      ToolTip.Tip="{Binding CreateGoogleHint}" ToolTip.ShowOnDisabled="True" />
-                            <MenuItem AutomationProperties.AutomationId="Menu.CreatePublicCalendar" Name="CreatePublicCalendarItem" Header="{loc:T main.create_public_calendar}" Click="OnNewPublicCalendar" />
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,4,0,16">
+                    <Button AutomationProperties.AutomationId="Main.Create" Name="CreateButton" Content="{loc:T main.create}" Padding="16,6" CornerRadius="18" VerticalAlignment="Center">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem AutomationProperties.AutomationId="Menu.CreateEvent" Name="CreateEventItem" Header="{loc:T main.create_event}" Click="OnNewEvent" />
+                                <MenuItem AutomationProperties.AutomationId="Menu.CreateLocalCalendar" Name="CreateLocalCalendarItem" Header="{loc:T main.create_local_calendar}" Click="OnNewLocalCalendar" />
+                                <MenuItem AutomationProperties.AutomationId="Menu.CreateGoogleCalendar" Name="CreateGoogleCalendarItem" Header="{loc:T main.create_google_calendar}" Click="OnNewGoogleCalendar" IsEnabled="{Binding HasGoogleAccounts}"
+                                          ToolTip.Tip="{Binding CreateGoogleHint}" ToolTip.ShowOnDisabled="True" />
+                                <MenuItem AutomationProperties.AutomationId="Menu.CreatePublicCalendar" Name="CreatePublicCalendarItem" Header="{loc:T main.create_public_calendar}" Click="OnNewPublicCalendar" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <!-- Incognito mode (issue #119): pressed while it is on. The icon is a carnival mask, drawn here (the icon font has none). -->
+                    <ToggleButton Name="IncognitoButton" AutomationProperties.AutomationId="Main.Incognito" IsChecked="{Binding IncognitoMode}"
+                                  Width="36" Height="36" CornerRadius="18" Padding="0" Background="Transparent" VerticalAlignment="Center"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                        <PathIcon Width="24" Height="14" Data="F0 M1,3 C4,0 9,1 12,3.5 C15,1 20,0 23,3 C23.5,8 21,13 17,13 C14.5,13 13.8,10 12,10 C10.2,10 9.5,13 7,13 C3,13 0.5,8 1,3 Z M4,6.5 C5,4.5 8,4.5 9.5,6.8 C8,9 5.3,8.8 4,6.5 Z M20,6.5 C19,4.5 16,4.5 14.5,6.8 C16,9 18.7,8.8 20,6.5 Z" />
+                    </ToggleButton>
+                </StackPanel>
                 <Viewbox DockPanel.Dock="Top" Height="250" StretchDirection="DownOnly">
                     <Calendar Name="MiniCalendar" SelectedDate="{Binding SelectedDate, Mode=TwoWay}" FirstDayOfWeek="{Binding Settings.FirstDayOfWeek}" Width="300" />
                 </Viewbox>
@@ -339,7 +347,7 @@
 
         <!-- Focusable: the keyboard comes back here after a choice in the small calendar. -->
         <Panel Name="ViewHost" Focusable="True">
-        <ctl:MonthGrid Name="Month" DimPast="{Binding Settings.DimPastEvents}" IsVisible="{Binding IsMonth}" Margin="0,0,12,0" ShowWeekends="{Binding ShowWeekends}"
+        <ctl:MonthGrid Name="Month" HideTitles="{Binding IncognitoMode}" DimPast="{Binding Settings.DimPastEvents}" IsVisible="{Binding IsMonth}" Margin="0,0,12,0" ShowWeekends="{Binding ShowWeekends}"
                        GridStart="{Binding MonthGridStart}" Month="{Binding MonthNumber}"
                        Events="{Binding VisibleEvents}" CalendarColors="{Binding CalendarColors}" SelectedDay="{Binding SelectedDate}" />
 
@@ -410,14 +418,14 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
             </Panel>
-            <ctl:AllDayStrip Name="AllDay" Gutter="{Binding TimeAxisWidth}" DimPast="{Binding Settings.DimPastEvents}" DockPanel.Dock="Top" Margin="0,0,12,0"
+            <ctl:AllDayStrip Name="AllDay" HideTitles="{Binding IncognitoMode}" Gutter="{Binding TimeAxisWidth}" DimPast="{Binding Settings.DimPastEvents}" DockPanel.Dock="Top" Margin="0,0,12,0"
                              WeekStart="{Binding WeekStart}" DayCount="{Binding DayCount}"
                              Events="{Binding VisibleEvents}"
                              CalendarColors="{Binding CalendarColors}" />
             <ScrollViewer Name="GridScroll">
                 <!-- Same 12px right margin as the day headers and the all-day strip, so the columns line up:
                      the Fluent scrollbar overlays the content instead of taking space, and sits in that margin. -->
-                <ctl:WeekGrid Name="Grid" Gutter="{Binding TimeAxisWidth}" SecondZone="{Binding SecondZone}" Margin="0,0,12,0" DimPast="{Binding Settings.DimPastEvents}"
+                <ctl:WeekGrid Name="Grid" HideTitles="{Binding IncognitoMode}" Gutter="{Binding TimeAxisWidth}" SecondZone="{Binding SecondZone}" Margin="0,0,12,0" DimPast="{Binding Settings.DimPastEvents}"
                               WeekStart="{Binding WeekStart}" DayCount="{Binding DayCount}"
                               Events="{Binding VisibleEvents}"
                               CalendarColors="{Binding CalendarColors}"

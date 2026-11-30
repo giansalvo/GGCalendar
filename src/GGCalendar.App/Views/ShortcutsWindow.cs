@@ -39,6 +39,7 @@ public sealed class ShortcutsWindow : Window
                 ("S  /  " + ctrl + ",", L.T("main.settings")),
                 (ctrl + shift + "A", L.T("alarms.tip")),
                 (shift + "W", L.T("main.show_weekends")),
+                (ctrl + "H", L.T("main.incognito")),
                 ("F6", L.T("shortcuts.next_area")),
                 (shift + "F6", L.T("shortcuts.previous_area")),
                 ("F1  /  ?", L.T("shortcuts.help")),

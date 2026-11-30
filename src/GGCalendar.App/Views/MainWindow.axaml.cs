@@ -123,6 +123,7 @@ public partial class MainWindow : Window
             ApplyTheme(vm.Settings);
             vm.ViewModeIndex = Math.Clamp(vm.Settings.DefaultView, 0, 5);
             vm.Search.ApplySettings(vm.Settings);
+            vm.FoldingChanged += () => _store.Save(vm.Settings);
             vm.Search.ScopeChanged += () =>
             {
                 vm.Search.WriteSettings(vm.Settings);
@@ -130,11 +131,16 @@ public partial class MainWindow : Window
             };
             vm.PropertyChanged += (_, a) =>
             {
+                if (a.PropertyName == nameof(MainViewModel.IncognitoMode)) ApplyIncognito(vm);
                 if (a.PropertyName is not (nameof(MainViewModel.ViewModeIndex) or nameof(MainViewModel.ShowWeekends))) return;
                 vm.Settings.DefaultView = vm.ViewModeIndex;
                 _store.Save(vm.Settings);
             };
-            _scheduler = new ReminderScheduler(() => vm.ExpandedBetween(DateTime.Now.AddDays(-1), DateTime.Now + ReminderScheduler.Window, visibleOnly: false), isVisible: vm.IsCalendarVisible, now: ReminderClock) { Enabled = vm.Settings.NotificationsEnabled };
+            _scheduler = new ReminderScheduler(() => vm.ExpandedBetween(DateTime.Now.AddDays(-1), DateTime.Now + ReminderScheduler.Window, visibleOnly: false), isVisible: vm.IsCalendarVisible, now: ReminderClock)
+            {
+                Enabled = vm.Settings.NotificationsEnabled,
+                Suspended = vm.Settings.Incognito, // before the first check
+            };
             _scheduler.Fired += OnReminderFired;
             _scheduler.Checked += CloseEndedNotifications;
             vm.DayShown += ShowDayInMiniCalendar;
@@ -149,6 +155,26 @@ public partial class MainWindow : Window
     }
 
     private bool _released;
+
+    /// <summary>
+    /// Incognito mode was switched (issue #119): the card on screen closes, the choice is kept, and the reminders and alarms are held
+    /// (those on screen close for good) or come out at once.
+    /// </summary>
+    private void ApplyIncognito(MainViewModel vm)
+    {
+        CloseDetails(); // also a card still waiting to open for the mouse
+        _store.Save(vm.Settings);
+        if (_scheduler is not { } scheduler) return;
+        scheduler.Suspended = vm.IncognitoMode;
+        if (!vm.IncognitoMode)
+        {
+            scheduler.Check();
+            return;
+        }
+
+        _ringer.RemoveAll(); // first, so that closing the alarm that rings does not start the next one in line
+        foreach (var toast in _popupToasts.Keys.Concat(_alarmToasts.Values).ToList()) toast.Close();
+    }
 
     /// <summary>Stops the timers and the sounds and saves the state of the reminders: when the window closes, or at the end of an app whose window was never shown.</summary>
     public void Release()
@@ -759,6 +785,8 @@ public partial class MainWindow : Window
     private void ShowDetailsCard(CalendarEvent ev, Control target, Avalonia.Rect? rect, bool pinned)
     {
         if (Vm is not { } vm) return;
+        // In incognito mode the views show no card (the search and the list of the alarms still do).
+        if (vm.IncognitoMode && (target == Grid || target == AllDay || target == Month || target == AgendaList)) return;
         var calendar = vm.Calendars.FirstOrDefault(c => c.Id == ev.CalendarId);
         // A modified occurrence belongs to the series of its master; any other event is (or expands from) itself.
         var series = ev.SeriesMasterId is { } masterId ? vm.AllEvents.FirstOrDefault(e => e.Id == masterId) : vm.ResolveMaster(ev);
@@ -1088,6 +1116,7 @@ public partial class MainWindow : Window
             case ShortcutCommand.View: vm.ViewModeIndex = shortcut.View; break;
             case ShortcutCommand.Alarms: if (AlarmsButton.IsEnabled) _ = OpenAlarmsAsync(); break;
             case ShortcutCommand.Weekends: vm.ShowWeekends = !vm.ShowWeekends; break;
+            case ShortcutCommand.Incognito: vm.IncognitoMode = !vm.IncognitoMode; break;
             case ShortcutCommand.Help: _ = new ShortcutsWindow().ShowDialog(this); break;
             case ShortcutCommand.About: OnOpenAbout(this, new RoutedEventArgs()); break;
             case ShortcutCommand.NextArea: FocusArea(1); break;
@@ -1161,6 +1190,7 @@ public partial class MainWindow : Window
         Tip(SyncButton, L.T("main.sync_now"), "R, F5");
         Tip(SettingsButton, L.T("main.settings"), "S, " + ctrl + ",");
         Tip(AboutButton, L.T("main.about"), "I");
+        Tip(IncognitoButton, L.T("main.incognito"), ctrl + "H");
     }
 
     /// <summary>The time grid shows the current hour, a third of the way down.</summary>
@@ -1735,6 +1765,8 @@ public partial class MainWindow : Window
         result.SyncSchema = vm.Settings.SyncSchema;
         result.TrayNoticeShown = vm.Settings.TrayNoticeShown;
         result.MainWindowPlacement = vm.Settings.MainWindowPlacement;
+        result.Incognito = vm.Settings.Incognito;
+        result.FoldedAccounts = vm.Settings.FoldedAccounts;
         // Who has chosen here is not asked again at the next start.
         result.AutoStartAsked = vm.Settings.AutoStartAsked || model.AutoStartChanged;
         _store.Save(result);

@@ -12,7 +12,7 @@ namespace GGCalendar.App.Views;
 public enum ShortcutCommand
 {
     Today, Previous, Next, NewEvent, Sync, Settings, Search, View, Alarms, Weekends, Help, NextArea, PreviousArea,
-    About, GoToDate, PreviousDay, NextDay, JumpBack, JumpForward,
+    About, Incognito, GoToDate, PreviousDay, NextDay, JumpBack, JumpForward,
     // What moves up and down in the view shown.
     LineUp, LineDown, PageUp, PageDown, Start, End, Top, Bottom,
 }
@@ -67,6 +67,7 @@ public static class Shortcuts
                 Key.F => new(ShortcutCommand.Search),
                 Key.OemComma => new(ShortcutCommand.Settings),
                 Key.G => new(ShortcutCommand.GoToDate),
+                Key.H => new(ShortcutCommand.Incognito),
                 Key.Left => new(ShortcutCommand.JumpBack),
                 Key.Right => new(ShortcutCommand.JumpForward),
                 Key.Home => new(ShortcutCommand.Top),

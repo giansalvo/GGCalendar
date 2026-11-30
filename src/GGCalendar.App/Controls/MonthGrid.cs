@@ -33,9 +33,14 @@ public sealed class MonthGrid : Control
     public static readonly StyledProperty<IReadOnlyDictionary<string, string>?> CalendarColorsProperty =
         AvaloniaProperty.Register<MonthGrid, IReadOnlyDictionary<string, string>?>(nameof(CalendarColors));
 
+    /// <summary>The titles of the events are not written (incognito mode, issue #119).</summary>
+    public static readonly StyledProperty<bool> HideTitlesProperty =
+        AvaloniaProperty.Register<MonthGrid, bool>(nameof(HideTitles));
+
     public static readonly StyledProperty<bool> DimPastProperty =
         AvaloniaProperty.Register<MonthGrid, bool>(nameof(DimPast), true);
 
+    public bool HideTitles { get => GetValue(HideTitlesProperty); set => SetValue(HideTitlesProperty, value); }
     public bool DimPast { get => GetValue(DimPastProperty); set => SetValue(DimPastProperty, value); }
 
     public static readonly StyledProperty<bool> ShowWeekendsProperty =
@@ -51,7 +56,7 @@ public sealed class MonthGrid : Control
 
     static MonthGrid()
     {
-        AffectsRender<MonthGrid>(SelectedDayProperty, DimPastProperty, ShowWeekendsProperty, GridStartProperty, MonthProperty, EventsProperty, CalendarColorsProperty);
+        AffectsRender<MonthGrid>(HideTitlesProperty, SelectedDayProperty, DimPastProperty, ShowWeekendsProperty, GridStartProperty, MonthProperty, EventsProperty, CalendarColorsProperty);
     }
 
     public DateTime GridStart { get => GetValue(GridStartProperty); set => SetValue(GridStartProperty, value); }
@@ -246,7 +251,7 @@ public sealed class MonthGrid : Control
                 _hits.Add((rect, ev));
                 var hex = ev.ColorHex ?? (CalendarColors is not null && CalendarColors.TryGetValue(ev.CalendarId, out var cc) ? cc : "#1A73E8");
                 var color = Color.Parse(hex);
-                var title = string.IsNullOrEmpty(ev.Title) ? L.T("common.untitled") : ev.Title;
+                var title = HideTitles ? "" : string.IsNullOrEmpty(ev.Title) ? L.T("common.untitled") : ev.Title;
                 using (context.PushOpacity(DimPast && ev.End <= DateTime.Now ? 0.5 : 1.0))
                 {
                     if (ev.IsAllDay)
