@@ -385,10 +385,10 @@ public class SubscriptionUiTests
         var dialog = await OpenSettingsAsync(window);
         var combo = (ComboBox)FindById(dialog, "Settings.SubscriptionIntervalIndex");
         var labels = combo.ItemsSource!.Cast<string>().ToList();
-        Assert.Equal([L.T("settings.sub_never"), L.T("settings.sub_every_minutes", 15), L.T("settings.sub_every_minutes", 30), L.N("settings.sub_every_hour", 1),
+        Assert.Equal([L.T("settings.sub_never"), L.T("settings.sub_every_minutes", 30), L.N("settings.sub_every_hour", 1),
             L.N("settings.sub_every_hour", 2), L.N("settings.sub_every_hour", 6), L.N("settings.sub_every_hour", 12), L.N("settings.sub_every_hour", 24)], labels);
-        Assert.Equal(30, SettingsViewModel.SubscriptionIntervalOptions[combo.SelectedIndex]); // the default
-        Assert.Equal(30, new GGCalendar.Core.Models.AppSettings().SubscriptionIntervalMinutes);
+        // The data of the app of the tests may hold another choice: the default is the one of new settings.
+        Assert.Equal(60, new GGCalendar.Core.Models.AppSettings().SubscriptionIntervalMinutes);
 
         // Refresh now: a new version of the file is downloaded at once.
         var site = LastSite!;
@@ -428,7 +428,7 @@ public class SubscriptionUiTests
             Assert.Null((asNow.Add((await asNow.PreviewAsync("https://calendar.example.com/new.ics")).Preview!, "Nuovo", "#654321", SubscriptionRange.All)).Problem);
             site.Requests.Clear();
 
-            window = OpenApp(); // the interval is 30 minutes
+            window = OpenApp(); // the interval is shorter than 2 hours (the default is 60 minutes)
             await WaitForAsync(() => site.Requests.Count > 0 ? site : null, "l'aggiornamento all'avvio");
             await PauseAsync(TimeSpan.FromMilliseconds(500));
             Assert.Equal(["/old.ics"], site.Requests.Select(r => r.AbsolutePath));
