@@ -1,12 +1,12 @@
-﻿GGCalendar 1.0.5 - Nouveautés
+﻿GGCalendar 1.0.6 - Nouveautés
 =============================
 
-  - Aperçu d'un événement lorsque la souris reste dessus ;
-  - Mise en page revue de la fenêtre de modification d'un événement ;
-  - La touche Suppr supprime l'événement dont la fiche de détails est ouverte ;
-  - Message compréhensible lorsque Google signale l'erreur 403 ;
-  - Dans les Paramètres, on choisit la visibilité et le statut par défaut des nouveaux événements ;
-  - Les rappels apparaissent en bas à droite, dans la zone de notification (les suivants sont empilés) ;
-  - Les rappels et l'heure des événements se règlent à la minute près ;
-  - Sans réseau, le message « Vous êtes hors ligne » s'affiche à la place de l'erreur en rouge ;
-  - Corrections d'anomalies.
+- Le petit calendrier affiche les mois dans la vue Mois et les années dans la vue Année ;
+- Démarrage avec Windows, masqué dans la zone de notification : à activer lors de l'installation ou dans les Paramètres ;
+- Mode incognito (Ctrl+H) : masque les titres et les agendas et suspend les rappels et les alarmes ;
+- Les fenêtres s'adaptent à l'écran ; la fenêtre principale mémorise sa taille et sa position, les autres s'ouvrent au centre ;
+- Raccourcis clavier pour toutes les vues (F1 pour l'aide) ;
+- Les rappels ouverts se ferment à la fin de l'événement ;
+- Intervalles de synchronisation allongés pour réduire le trafic de données ;
+- Les modifications faites sans réseau sont renvoyées toutes les 5 minutes, jusqu'à ce que Google réponde ;
+- Correction d'un plantage aléatoire lié à la lecture des alarmes et des sons.

@@ -22,15 +22,15 @@ Sincronizza in due direzioni uno o più account Google Calendar mantenendo aggio
 L'interfaccia parla italiano, inglese, tedesco, spagnolo e francese: scegli la lingua nelle Impostazioni, oppure lascia che GGCalendar segua la lingua di Windows.
 
 ---- What's new in this version ----
-* Anteprima di un evento al passare del mouse;
-* Revisione del layout della finestra di modifica di un evento;
-* Il tasto Canc cancella l'evento di cui è aperta la scheda dei dettagli;
-* Messaggio comprensibile quando Google segnala l'errore 403;
-* Nelle impostazioni si scelgono visibilità e stato predefiniti dei nuovi eventi;
-* Promemoria in basso a destra nella zona notifiche (i successivi sono impilati);
-* Promemoria e orario degli eventi impostabili al minuto;
-* Senza rete compare il messaggio «Sei offline» al posto dell'errore rosso;
-* Correzione di anomalie.
+* Il calendario piccolo mostra i mesi nella vista mese e gli anni nella vista anno;
+* Avvio con Windows, nascosto nell'area di notifica: si attiva all'installazione o dalle impostazioni;
+* Modalità incognito (Ctrl+H): nasconde titoli e calendari e sospende promemoria e sveglie;
+* Le finestre si adattano allo schermo; la principale ricorda dimensione e posizione, le altre si aprono al centro;
+* Scorciatoie da tastiera per tutte le viste (F1 per help);
+* I promemoria aperti si chiudono alla fine dell'evento;
+* Aumentati i tempi di sincronizzazione per ridurre il traffico dati;
+* Le modifiche fatte senza rete vengono inviate di nuovo ogni 5 minuti, finché Google non risponde;
+* Corretto un crash casuale legato alla riproduzione di sveglie e suoni.
 
 ---- Product features ----
 Viste giorno, settimana, 6 giorni, mese, anno e programma
@@ -75,15 +75,15 @@ Sync one or more Google Calendar accounts in both directions, keeping guests, pe
 The interface speaks Italian, English, German, Spanish and French: choose the language in Settings, or let GGCalendar follow the language of Windows.
 
 ---- What's new in this version ----
-* Preview of an event when the mouse rests on it;
-* Revised layout of the event editing window;
-* The Delete key deletes the event whose details card is open;
-* A clear message when Google reports error 403;
-* In Settings you choose the default visibility and status of new events;
-* Reminders appear at the bottom right, in the notification area (the next ones are stacked);
-* Reminders and event times can be set to the minute;
-* Without a network, a "You are offline" message appears instead of the red error;
-* Bug fixes.
+* The small calendar shows months in month view and years in year view;
+* Start with Windows, hidden in the notification area: turn it on during installation or in Settings;
+* Incognito mode (Ctrl+H): hides titles and calendars and suspends reminders and alarms;
+* Windows fit the screen; the main one remembers its size and position, the others open in the center;
+* Keyboard shortcuts for all views (F1 for help);
+* Open reminders close when the event ends;
+* Longer synchronization intervals to reduce data traffic;
+* Changes made without a network are sent again every 5 minutes, until Google responds;
+* Fixed a random crash related to playing alarms and sounds.
 
 ---- Product features ----
 Day, week, 6-day, month, year and schedule views
@@ -128,15 +128,15 @@ Synchronisieren Sie ein oder mehrere Google-Kalender-Konten in beide Richtungen 
 Die Oberfläche spricht Italienisch, Englisch, Deutsch, Spanisch und Französisch: Wählen Sie die Sprache in den Einstellungen oder lassen Sie GGCalendar der Sprache von Windows folgen.
 
 ---- What's new in this version ----
-* Vorschau eines Termins, wenn die Maus darauf verweilt;
-* Überarbeitetes Layout des Fensters zum Bearbeiten eines Termins;
-* Die Entf-Taste löscht den Termin, dessen Detailkarte geöffnet ist;
-* Verständliche Meldung, wenn Google den Fehler 403 meldet;
-* In den Einstellungen wählen Sie Sichtbarkeit und Status neuer Termine voreingestellt;
-* Erinnerungen erscheinen unten rechts im Infobereich (weitere werden gestapelt);
-* Erinnerungen und Terminzeiten lassen sich auf die Minute genau festlegen;
-* Ohne Netzwerk erscheint die Meldung „Du bist offline“ anstelle der roten Fehlermeldung;
-* Fehlerbehebungen.
+* Der kleine Kalender zeigt in der Monatsansicht die Monate und in der Jahresansicht die Jahre;
+* Start mit Windows, ausgeblendet im Infobereich: bei der Installation oder in den Einstellungen aktivierbar;
+* Inkognito-Modus (Strg+H): blendet Titel und Kalender aus und setzt Erinnerungen und Wecker aus;
+* Die Fenster passen sich dem Bildschirm an; das Hauptfenster merkt sich Größe und Position, die anderen öffnen sich in der Mitte;
+* Tastenkombinationen für alle Ansichten (F1 für Hilfe);
+* Geöffnete Erinnerungen schließen sich am Ende des Termins;
+* Längere Synchronisierungsintervalle, um den Datenverkehr zu verringern;
+* Ohne Netzwerk vorgenommene Änderungen werden alle 5 Minuten erneut gesendet, bis Google antwortet;
+* Ein zufälliger Absturz bei der Wiedergabe von Weckern und Tönen wurde behoben.
 
 ---- Product features ----
 Ansichten Tag, Woche, 6 Tage, Monat, Jahr und Terminübersicht
@@ -181,15 +181,15 @@ Sincroniza en ambos sentidos una o más cuentas de Google Calendar, manteniendo 
 La interfaz habla italiano, inglés, alemán, español y francés: elige el idioma en Ajustes o deja que GGCalendar siga el idioma de Windows.
 
 ---- What's new in this version ----
-* Vista previa de un evento al pasar el ratón por encima;
-* Diseño revisado de la ventana de edición de un evento;
-* La tecla Supr elimina el evento cuya ficha de detalles está abierta;
-* Mensaje comprensible cuando Google indica el error 403;
-* En Ajustes se elige la visibilidad y el estado predeterminados de los nuevos eventos;
-* Los recordatorios aparecen abajo a la derecha, en el área de notificación (los siguientes se apilan);
-* Los recordatorios y la hora de los eventos se pueden fijar al minuto;
-* Sin red aparece el mensaje «Estás sin conexión» en lugar del error en rojo;
-* Corrección de errores.
+* El calendario pequeño muestra los meses en la vista de mes y los años en la vista de año;
+* Inicio con Windows, oculto en el área de notificación: se activa durante la instalación o en Ajustes;
+* Modo incógnito (Ctrl+H): oculta los títulos y los calendarios y suspende los recordatorios y las alarmas;
+* Las ventanas se adaptan a la pantalla; la principal recuerda su tamaño y posición, las demás se abren en el centro;
+* Atajos de teclado para todas las vistas (F1 para la ayuda);
+* Los recordatorios abiertos se cierran al terminar el evento;
+* Intervalos de sincronización más largos para reducir el tráfico de datos;
+* Los cambios hechos sin red se vuelven a enviar cada 5 minutos, hasta que Google responde;
+* Corregido un fallo aleatorio relacionado con la reproducción de alarmas y sonidos.
 
 ---- Product features ----
 Vistas de día, semana, 6 días, mes, año y programa
@@ -234,15 +234,15 @@ Synchronisez dans les deux sens un ou plusieurs comptes Google Agenda en gardant
 L'interface parle italien, anglais, allemand, espagnol et français : choisissez la langue dans les Paramètres, ou laissez GGCalendar suivre la langue de Windows.
 
 ---- What's new in this version ----
-* Aperçu d'un événement lorsque la souris reste dessus ;
-* Mise en page revue de la fenêtre de modification d'un événement ;
-* La touche Suppr supprime l'événement dont la fiche de détails est ouverte ;
-* Message compréhensible lorsque Google signale l'erreur 403 ;
-* Dans les Paramètres, on choisit la visibilité et le statut par défaut des nouveaux événements ;
-* Les rappels apparaissent en bas à droite, dans la zone de notification (les suivants sont empilés) ;
-* Les rappels et l'heure des événements se règlent à la minute près ;
-* Sans réseau, le message « Vous êtes hors ligne » s'affiche à la place de l'erreur en rouge ;
-* Corrections d'anomalies.
+* Le petit calendrier affiche les mois dans la vue Mois et les années dans la vue Année ;
+* Démarrage avec Windows, masqué dans la zone de notification : à activer lors de l'installation ou dans les Paramètres ;
+* Mode incognito (Ctrl+H) : masque les titres et les agendas et suspend les rappels et les alarmes ;
+* Les fenêtres s'adaptent à l'écran ; la fenêtre principale mémorise sa taille et sa position, les autres s'ouvrent au centre ;
+* Raccourcis clavier pour toutes les vues (F1 pour l'aide) ;
+* Les rappels ouverts se ferment à la fin de l'événement ;
+* Intervalles de synchronisation allongés pour réduire le trafic de données ;
+* Les modifications faites sans réseau sont renvoyées toutes les 5 minutes, jusqu'à ce que Google réponde ;
+* Correction d'un plantage aléatoire lié à la lecture des alarmes et des sons.
 
 ---- Product features ----
 Vues jour, semaine, 6 jours, mois, année et programme

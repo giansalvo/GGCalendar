@@ -1,12 +1,12 @@
-﻿GGCalendar 1.0.5 - What is new
+﻿GGCalendar 1.0.6 - What is new
 ==============================
 
-  - Preview of an event when the mouse rests on it;
-  - Revised layout of the event editing window;
-  - The Delete key deletes the event whose details card is open;
-  - A clear message when Google reports error 403;
-  - In Settings you choose the default visibility and status of new events;
-  - Reminders appear at the bottom right, in the notification area (the next ones are stacked);
-  - Reminders and event times can be set to the minute;
-  - Without a network, a "You are offline" message appears instead of the red error;
-  - Bug fixes.
+- The small calendar shows months in month view and years in year view;
+- Start with Windows, hidden in the notification area: turn it on during installation or in Settings;
+- Incognito mode (Ctrl+H): hides titles and calendars and suspends reminders and alarms;
+- Windows fit the screen; the main one remembers its size and position, the others open in the center;
+- Keyboard shortcuts for all views (F1 for help);
+- Open reminders close when the event ends;
+- Longer synchronization intervals to reduce data traffic;
+- Changes made without a network are sent again every 5 minutes, until Google responds;
+- Fixed a random crash related to playing alarms and sounds.

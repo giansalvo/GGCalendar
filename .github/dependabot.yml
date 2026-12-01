@@ -9,6 +9,11 @@ updates:
       - "/tests/*"
     schedule:
       interval: "monthly"
+    ignore:
+      # NAudio stays at the current version until a release fixes the crash of issue #107 (NAudio issue #1515),
+      # probably in 3.4.x: from then on Dependabot proposes it again.
+      - dependency-name: "NAudio"
+        versions: ["< 3.4.0"]
     groups:
       nuget-minor-patch:
         update-types: ["minor", "patch"]

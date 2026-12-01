@@ -1,12 +1,12 @@
-﻿GGCalendar 1.0.5 - Novità
+﻿GGCalendar 1.0.6-alpha - Novità
 =========================
 
-  - Anteprima di un evento al passare del mouse;
-  - Revisione del layout della finestra di modifica di un evento;
-  - Il tasto Canc cancella l'evento di cui è aperta la scheda dei dettagli;
-  - Messaggio comprensibile quando Google segnala l'errore 403;
-  - Nelle impostazioni si scelgono visibilità e stato predefiniti dei nuovi eventi;
-  - Promemoria in basso a destra nella zona notifiche (i successivi sono impilati);
-  - Promemoria e orario degli eventi impostabili al minuto;
-  - Senza rete compare il messaggio «Sei offline» al posto dell'errore rosso;
-  - Correzione di anomalie.
+- Il calendario piccolo mostra i mesi nella vista mese e gli anni nella vista anno;
+- Avvio con Windows, nascosto nell'area di notifica: si attiva all'installazione o dalle impostazioni;
+- Modalità incognito (Ctrl+H): nasconde titoli e calendari e sospende promemoria e sveglie;
+- Le finestre si adattano allo schermo; la principale ricorda dimensione e posizione, le altre si aprono al centro;
+- Scorciatoie da tastiera per tutte le viste (F1 per help);
+- I promemoria aperti si chiudono alla fine dell'evento;
+- Aumentati i tempi di sincronizzazione per ridurre il traffico dati;
+- Le modifiche fatte senza rete vengono inviate di nuovo ogni 5 minuti, finché Google non risponde;
+- Corretto un crash casuale legato alla riproduzione di sveglie e suoni.
