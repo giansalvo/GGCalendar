@@ -150,6 +150,7 @@
   "edit.reminder_email_at": "Correo enviado {0}",
   "edit.quick_choices": "Opciones rápidas",
   "edit.reminder_past": "Este recordatorio ya ha pasado: no se guardará.",
+  "edit.reminder_duplicate": "Este recordatorio está duplicado: se descartará.",
   "edit.when_time": "a las {0}",
   "edit.when_day_time": "el {0} a las {1}",
   "goto.error": "Escribe una fecha, por ejemplo {0}",

@@ -95,6 +95,20 @@ public sealed partial class ReminderItemViewModel : ObservableObject
     /// <summary>The moment of the reminder is already behind us: it will not be saved.</summary>
     public bool IsPast => _discardPast && _start is { } start && start.AddMinutes(-Minutes) < _clock();
 
+    private bool _isDuplicate;
+
+    /// <summary>Another reminder of the event goes off at the same time: this one will not be saved. Set by the editor, which sees them all.</summary>
+    public bool IsDuplicate
+    {
+        get => _isDuplicate;
+        internal set
+        {
+            if (_isDuplicate == value) return;
+            _isDuplicate = value;
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>"before the event · Rings at 08:56", the line under the number.</summary>
     public string Caption => Preview.Length == 0 ? Suffix : $"{Suffix} · {Preview}";
 
@@ -174,6 +188,7 @@ public sealed partial class EventEditViewModel : ViewModelBase
         EndTime = ev.IsAllDay ? TimeSpan.FromHours(10) : ev.End.TimeOfDay;
 
         BuildSoundOptions(ev.Reminders);
+        Reminders.CollectionChanged += OnRemindersChanged;
         foreach (var r in ev.Reminders) Reminders.Add(new ReminderItemViewModel(r, SoundOptions));
         RefreshReminderPreviews();
         foreach (var a in ev.Attendees) Attendees.Add(new AttendeeViewModel(a));
@@ -294,6 +309,46 @@ public sealed partial class EventEditViewModel : ViewModelBase
         DateTime? start = StartDate is { } d ? d.Date + (IsAllDay ? TimeSpan.Zero : StartTime ?? TimeSpan.Zero) : null;
         var discardPast = Recurrence is null || Recurrence.Value is null;
         foreach (var r in Reminders) r.SetStart(start, Use24Hour, discardPast, _clock);
+        RefreshDuplicates();
+    }
+
+    /// <summary>Marks the reminders that will be discarded because another one goes off at the same time.</summary>
+    private void RefreshDuplicates()
+    {
+        var duplicates = FindDuplicates(Reminders);
+        for (var i = 0; i < Reminders.Count; i++) Reminders[i].IsDuplicate = duplicates[i];
+    }
+
+    private void OnReminderPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ReminderItemViewModel.Method) or nameof(ReminderItemViewModel.Value) or nameof(ReminderItemViewModel.Unit))
+            RefreshDuplicates();
+    }
+
+    private void OnRemindersChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null) foreach (ReminderItemViewModel r in e.OldItems) r.PropertyChanged -= OnReminderPropertyChanged;
+        if (e.NewItems is not null) foreach (ReminderItemViewModel r in e.NewItems) r.PropertyChanged += OnReminderPropertyChanged;
+        RefreshDuplicates();
+    }
+
+    /// <summary>
+    /// For each reminder, whether it is a duplicate. Reminders already in the past are left out (they have their own message).
+    /// Notifications and alarms with the same minutes are one (the alarm is kept: it already shows the notification, and Google merges
+    /// them); e-mails are compared among themselves. Among equals the first is kept.
+    /// </summary>
+    internal static bool[] FindDuplicates(IReadOnlyList<ReminderItemViewModel> reminders)
+    {
+        var result = new bool[reminders.Count];
+        foreach (var group in Enumerable.Range(0, reminders.Count)
+                     .Where(i => !reminders[i].IsPast)
+                     .GroupBy(i => (Email: reminders[i].Method.Method == ReminderMethod.Email, reminders[i].Minutes)))
+        {
+            var indexes = group.ToList();
+            var keep = group.Key.Email ? indexes[0] : indexes.FirstOrDefault(i => reminders[i].Method.Method == ReminderMethod.Alarm, indexes[0]);
+            foreach (var i in indexes) result[i] = i != keep;
+        }
+        return result;
     }
 
     private bool _shifting;
@@ -420,7 +475,9 @@ public sealed partial class EventEditViewModel : ViewModelBase
     private void AddReminder()
     {
         if (!CanAddReminder) return;
-        Reminders.Add(new ReminderItemViewModel(new EventReminder(ReminderMethod.Popup, 10), SoundOptions));
+        // The first of the usual values not in use yet, so the new row is not born as a duplicate.
+        var minutes = new[] { 30, 20, 15, 10, 5, 1 }.Cast<int?>().FirstOrDefault(m => Reminders.All(r => r.Minutes != m)) ?? 10;
+        Reminders.Add(new ReminderItemViewModel(new EventReminder(ReminderMethod.Popup, minutes), SoundOptions));
         RefreshReminderPreviews();
         OnPropertyChanged(nameof(CanAddReminder));
     }
@@ -532,7 +589,7 @@ public sealed partial class EventEditViewModel : ViewModelBase
             End = end,
             Attendees = Attendees.Select(a => new EventAttendee(a.Email, a.IsOptional)).ToList(),
             Attachments = _original.Attachments is null && !_attachmentsTouched ? null : Attachments.ToList(),
-            Reminders = Reminders.Where(r => !r.IsPast).Select(r => r.ToModel()).ToList(),
+            Reminders = Reminders.Where(r => !r.IsPast && !r.IsDuplicate).Select(r => r.ToModel()).ToList(),
             Recurrence = Recurrence.Value,
             ColorHex = EventColor.Hex,
             Availability = Availability.Value,

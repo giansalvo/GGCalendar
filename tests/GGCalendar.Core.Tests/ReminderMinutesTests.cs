@@ -273,4 +273,78 @@ public class ReminderMinutesTests
         owner.Close();
         return Task.CompletedTask;
     });
+
+    [Fact]
+    [Trait("TestCase", "T583")]
+    public Task T583_ADuplicateReminderIsWarnedAndLeftOutWhenSaving() => HeadlessApp.RunAsync(() =>
+    {
+        var owner = new Window();
+        owner.Show();
+        var now = new DateTime(2026, 11, 24, 8, 0, 0);
+        var start = new DateTime(2026, 11, 24, 9, 0, 0);
+        var ev = new CalendarEvent("e1", "c1", "Prova", start, start.AddHours(1))
+        {
+            // notification + alarm + two e-mails at 30 minutes, and a notification of 1 hour
+            Reminders = [new EventReminder(ReminderMethod.Popup, 30), new EventReminder(ReminderMethod.Alarm, 30), new EventReminder(ReminderMethod.Email, 30),
+                         new EventReminder(ReminderMethod.Email, 30), new EventReminder(ReminderMethod.Popup, 60)],
+        };
+        var dialog = Editor(owner, ev, clock: () => now);
+        var vm = (EventEditViewModel)dialog.DataContext!;
+
+        // the alarm is kept whatever the order; an e-mail does not clash with a notification; of two e-mails the first stays
+        Assert.Equal([true, false, false, true, false], vm.Reminders.Select(r => r.IsDuplicate).ToArray());
+        var warnings = dialog.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text == L.T("edit.reminder_duplicate") && t.IsEffectivelyVisible).ToList();
+        Assert.Equal(2, warnings.Count);
+
+        // saved without the duplicates
+        Assert.Equal([ReminderMethod.Alarm, ReminderMethod.Email, ReminderMethod.Popup], vm.TryBuild()!.Reminders.Select(r => r.Method).ToArray());
+
+        // the flags follow the number, the unit and the method, on every row
+        vm.Reminders[4].Unit = ReminderItemViewModel.Units.First(u => u.Minutes == 1);
+        vm.Reminders[4].Value = 30;
+        Assert.True(vm.Reminders[4].IsDuplicate);
+        vm.Reminders[4].Value = 1;
+        vm.Reminders[4].Unit = ReminderItemViewModel.Units.First(u => u.Minutes == 60);
+        Assert.False(vm.Reminders[4].IsDuplicate); // 1 hour = 60 minutes: unchanged
+        vm.Reminders[1].Method = ReminderItemViewModel.Methods.First(m => m.Method == ReminderMethod.Popup);
+        Assert.Equal([false, true, false, true, false], vm.Reminders.Select(r => r.IsDuplicate).ToArray()); // popup + popup: the first stays
+        vm.RemoveReminderCommand.Execute(vm.Reminders[0]);
+        Assert.False(vm.Reminders[0].IsDuplicate);
+
+        // a reminder already in the past has its own message only
+        vm.Reminders[0].Value = 2;
+        vm.Reminders[0].Unit = ReminderItemViewModel.Units.First(u => u.Minutes == 60);
+        vm.Reminders[3].Method = vm.Reminders[0].Method;
+        vm.Reminders[3].Value = 2;
+        vm.Reminders[3].Unit = vm.Reminders[0].Unit;
+        Assert.True(vm.Reminders[0].IsPast);
+        Assert.False(vm.Reminders[0].IsDuplicate);
+        Assert.False(vm.Reminders[3].IsDuplicate);
+
+        dialog.Close();
+        owner.Close();
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    [Trait("TestCase", "T583")]
+    public Task T583_TheNewReminderTakesTheFirstUsualValueNotInUse() => HeadlessApp.RunAsync(() =>
+    {
+        var owner = new Window();
+        owner.Show();
+        var start = new DateTime(2026, 11, 24, 9, 0, 0);
+        var ev = new CalendarEvent("e1", "c1", "Prova", start, start.AddHours(1)) { Reminders = [new EventReminder(ReminderMethod.Popup, 30), new EventReminder(ReminderMethod.Email, 15)] };
+        var dialog = Editor(owner, ev, clock: () => new DateTime(2026, 11, 24, 8, 0, 0));
+        var vm = (EventEditViewModel)dialog.DataContext!;
+
+        vm.AddReminderCommand.Execute(null);
+        Assert.Equal(20, vm.Reminders[2].Minutes); // 30 is taken
+        vm.AddReminderCommand.Execute(null);
+        Assert.Equal(10, vm.Reminders[3].Minutes); // 15 too: the e-mail takes the minutes as well
+        Assert.All(vm.Reminders, r => Assert.False(r.IsDuplicate));
+
+        dialog.Close();
+        owner.Close();
+        return Task.CompletedTask;
+    });
 }

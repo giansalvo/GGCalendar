@@ -193,6 +193,8 @@
                                             </WrapPanel>
                                             <TextBlock Text="{loc:T edit.reminder_past}" Foreground="#D93025" FontSize="12" TextWrapping="Wrap"
                                                        IsVisible="{Binding IsPast}" AutomationProperties.AutomationId="Edit.ReminderPast" />
+                                            <TextBlock Text="{loc:T edit.reminder_duplicate}" Foreground="#D93025" FontSize="12" TextWrapping="Wrap"
+                                                       IsVisible="{Binding IsDuplicate}" AutomationProperties.AutomationId="Edit.ReminderDuplicate" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
