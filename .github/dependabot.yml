@@ -14,6 +14,12 @@ updates:
       # probably in 3.4.x: from then on Dependabot proposes it again.
       - dependency-name: "NAudio"
         versions: ["< 3.4.0"]
+      # These two packages follow the .NET version: no major updates while the app targets .NET 10 (LTS).
+      # Minor and patch updates (10.0.x) are still proposed. Remove these rules when the target framework changes.
+      - dependency-name: "Microsoft.Data.Sqlite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Security.Cryptography.ProtectedData"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget-minor-patch:
         update-types: ["minor", "patch"]
