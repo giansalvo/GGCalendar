@@ -188,11 +188,11 @@ public class ReminderMinutesTests
         vm.StartTime = new TimeSpan(10, 0, 0);
         Assert.Equal(L.T("edit.reminder_alarm_at", L.T("edit.when_time", "09:55")), r.Preview);
         vm.AddReminderCommand.Execute(null);
-        Assert.Equal(L.T("edit.reminder_popup_at", L.T("edit.when_time", "09:50")), vm.Reminders[1].Preview);
+        Assert.Equal(L.T("edit.reminder_popup_at", L.T("edit.when_time", "09:30")), vm.Reminders[1].Preview);
 
         // all day: counted from midnight
         vm.IsAllDay = true;
-        Assert.Contains("23:50", vm.Reminders[1].Preview);
+        Assert.Contains("23:30", vm.Reminders[1].Preview);
 
         dialog.Close();
         owner.Close();
