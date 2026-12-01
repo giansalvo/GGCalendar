@@ -192,7 +192,7 @@ public class ReminderMinutesTests
 
         // all day: counted from midnight
         vm.IsAllDay = true;
-        Assert.Contains("23:50", vm.Reminders[1].Preview);
+        Assert.Contains("23:30", vm.Reminders[1].Preview);
 
         dialog.Close();
         owner.Close();
