@@ -29,6 +29,35 @@ public class SyncProgressTrayTests
 
     private static SyncProgressWindow? Progress(MainWindow window) => window.OwnedWindows.OfType<SyncProgressWindow>().FirstOrDefault();
 
+    /// <summary>
+    /// What the app and the fake Google were doing, to put in the message when a wait runs out (issue #131: T496 once waited 90 s for a
+    /// sending that needs about two seconds, and the log said nothing about why).
+    /// </summary>
+    private static string State(FakeGoogle fake, MainWindow window)
+    {
+        var vm = Vm(window);
+        var progress = Progress(window);
+        string queue;
+        try { queue = new CalendarStore().CountPendingEvents().ToString(); } catch (Exception ex) { queue = "? (" + ex.GetType().Name + ")"; }
+        return $"Stato alle {DateTime.UtcNow:HH:mm:ss.fff} UTC: IsSyncing {vm.IsSyncing}, messaggio \"{vm.SyncStatus}\", finestra principale visibile {window.IsVisible}, "
+            + $"finestra di avanzamento {(progress is null ? "assente" : progress.IsVisible ? "visibile" : "nascosta")}, "
+            + $"eventi arrivati a Google {fake.Ids.Count}, scritture {fake.Writes}, richieste {fake.Requests.Count}, in coda {queue}, "
+            + $"ultime richieste: {string.Join(" | ", fake.Requests.TakeLast(4))}";
+    }
+
+    /// <summary>Like <see cref="AppDriver.WaitForAsync{T}"/>, but the message of a wait that runs out also tells the state of the app and of Google.</summary>
+    private static async Task<T> WaitWithStateAsync<T>(FakeGoogle fake, MainWindow window, Func<T?> probe, string what, TimeSpan? timeout = null) where T : class
+    {
+        try
+        {
+            return await WaitForAsync(probe, what, timeout);
+        }
+        catch (Xunit.Sdk.XunitException ex)
+        {
+            throw new Xunit.Sdk.XunitException(ex.Message + " " + State(fake, window));
+        }
+    }
+
     private static async Task StartSyncAsync(MainWindow window)
     {
         await WaitForQuietAsync(window);
@@ -36,9 +65,9 @@ public class SyncProgressTrayTests
         await WaitForAsync(() => Vm(window).IsSyncing ? Vm(window) : null, "l'inizio della sincronizzazione");
     }
 
-    private static async Task SyncEndsAsync(MainWindow window)
+    private static async Task SyncEndsAsync(FakeGoogle fake, MainWindow window)
     {
-        await WaitForAsync(() => Vm(window).IsSyncing ? null : Vm(window), "la fine della sincronizzazione", SyncTimeout);
+        await WaitWithStateAsync(fake, window, () => Vm(window).IsSyncing ? null : Vm(window), "la fine della sincronizzazione", SyncTimeout);
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -85,7 +114,7 @@ public class SyncProgressTrayTests
 
             var progress = await WaitForAsync(() => Progress(window), "la finestra di avanzamento", SyncTimeout);
             Assert.True(progress.IsVisible);
-            await SyncEndsAsync(window);
+            await SyncEndsAsync(fake, window);
             Assert.Null(Progress(window));
             Assert.Equal(150, fake.Ids.Count);
         });
@@ -125,7 +154,7 @@ public class SyncProgressTrayTests
         {
             Queue(fake, 200); // four requests
             await StartSyncAsync(window);
-            var first = await WaitForAsync(() => Progress(window), "la finestra di avanzamento", SyncTimeout);
+            var first = await WaitWithStateAsync(fake, window, () => Progress(window), "la finestra di avanzamento", SyncTimeout);
 
             window.Hide();
             Dispatcher.UIThread.RunJobs();
@@ -133,8 +162,8 @@ public class SyncProgressTrayTests
 
             window.Show();
 
-            await WaitForAsync(() => Progress(window) is { IsVisible: true } p ? p : null, "la finestra di avanzamento di nuovo", SyncTimeout);
-            await SyncEndsAsync(window);
+            await WaitWithStateAsync(fake, window, () => Progress(window) is { IsVisible: true } p ? p : null, "la finestra di avanzamento di nuovo", SyncTimeout);
+            await SyncEndsAsync(fake, window);
             Assert.Null(Progress(window));
             Assert.Equal(200, fake.Ids.Count);
         });
