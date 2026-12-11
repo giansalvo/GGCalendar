@@ -13,7 +13,11 @@ namespace GGCalendar.Core.Tests;
 [Collection(CollectionName)]
 public class SyncProgressTrayTests
 {
-    /// <summary>Puts <paramref name="count"/> new events of the fake account in the queue and slows Google down, so that the sending can be watched.</summary>
+    /// <summary>
+    /// Puts <paramref name="count"/> new events of the fake account in the queue and slows Google down, so that the sending can be watched.
+    /// The fake pays the pause for each call of a batch, so a batch of 50 lasts about 5 s: time enough to hide and show the app between two
+    /// batches. With 400 ms the 200 events of T496 needed 80 s of pauses alone, near the 90 s of the wait, and the CI ran out of it (issue #131).
+    /// </summary>
     private static void Queue(FakeGoogle fake, int count)
     {
         var store = new CalendarStore();
@@ -24,14 +28,14 @@ public class SyncProgressTrayTests
             store.Enqueue(ev.Id, ev.CalendarId, OutboxOperation.Create, ev);
         }
 
-        fake.Delay = TimeSpan.FromMilliseconds(400);
+        fake.Delay = TimeSpan.FromMilliseconds(100);
     }
 
     private static SyncProgressWindow? Progress(MainWindow window) => window.OwnedWindows.OfType<SyncProgressWindow>().FirstOrDefault();
 
     /// <summary>
     /// What the app and the fake Google were doing, to put in the message when a wait runs out (issue #131: T496 once waited 90 s for a
-    /// sending that needs about two seconds, and the log said nothing about why).
+    /// sending that seemed to need about two seconds, and the log said nothing about why).
     /// </summary>
     private static string State(FakeGoogle fake, MainWindow window)
     {
@@ -104,7 +108,7 @@ public class SyncProgressTrayTests
         var fake = new FakeGoogle();
         await GoogleCalendarUiTests.InFakeGoogleAppAsync(fake, async window =>
         {
-            Queue(fake, 150); // three requests of 50: progress is told three times
+            Queue(fake, 150); // three batches of 50: progress is told three times
             window.Hide();
             await StartSyncAsync(window);
             await WaitForAsync(() => Vm(window).Status?.Is("status.sending") == true ? Vm(window) : null, "il primo avanzamento");
@@ -152,7 +156,7 @@ public class SyncProgressTrayTests
         var fake = new FakeGoogle();
         await GoogleCalendarUiTests.InFakeGoogleAppAsync(fake, async window =>
         {
-            Queue(fake, 200); // four requests
+            Queue(fake, 200); // four batches of 50
             await StartSyncAsync(window);
             var first = await WaitWithStateAsync(fake, window, () => Progress(window), "la finestra di avanzamento", SyncTimeout);
 
