@@ -7,6 +7,7 @@
 - Windows fit the screen; the main one remembers its size and position, the others open in the center;
 - Keyboard shortcuts for all views (F1 for help);
 - Open reminders close when the event ends;
+- Duplicate reminders are discarded in the event editing window;
 - Longer synchronization intervals to reduce data traffic;
 - Changes made without a network are sent again every 5 minutes, until Google responds;
 - Fixed a random crash related to playing alarms and sounds.

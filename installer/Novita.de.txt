@@ -7,6 +7,7 @@
 - Die Fenster passen sich dem Bildschirm an; das Hauptfenster merkt sich Größe und Position, die anderen öffnen sich in der Mitte;
 - Tastenkombinationen für alle Ansichten (F1 für Hilfe);
 - Geöffnete Erinnerungen schließen sich am Ende des Termins;
+- Doppelte Erinnerungen werden im Fenster zum Bearbeiten eines Termins verworfen;
 - Längere Synchronisierungsintervalle, um den Datenverkehr zu verringern;
 - Ohne Netzwerk vorgenommene Änderungen werden alle 5 Minuten erneut gesendet, bis Google antwortet;
 - Ein zufälliger Absturz bei der Wiedergabe von Weckern und Tönen wurde behoben.

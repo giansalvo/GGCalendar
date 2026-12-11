@@ -7,6 +7,7 @@
 - Las ventanas se adaptan a la pantalla; la principal recuerda su tamaño y posición, las demás se abren en el centro;
 - Atajos de teclado para todas las vistas (F1 para la ayuda);
 - Los recordatorios abiertos se cierran al terminar el evento;
+- Los recordatorios duplicados se descartan en la ventana de edición de un evento;
 - Intervalos de sincronización más largos para reducir el tráfico de datos;
 - Los cambios hechos sin red se vuelven a enviar cada 5 minutos, hasta que Google responde;
 - Corregido un fallo aleatorio relacionado con la reproducción de alarmas y sonidos.
