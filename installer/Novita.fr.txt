@@ -7,6 +7,7 @@
 - Les fenêtres s'adaptent à l'écran ; la fenêtre principale mémorise sa taille et sa position, les autres s'ouvrent au centre ;
 - Raccourcis clavier pour toutes les vues (F1 pour l'aide) ;
 - Les rappels ouverts se ferment à la fin de l'événement ;
+- Les rappels en double sont ignorés dans la fenêtre de modification d'un événement ;
 - Intervalles de synchronisation allongés pour réduire le trafic de données ;
 - Les modifications faites sans réseau sont renvoyées toutes les 5 minutes, jusqu'à ce que Google réponde ;
 - Correction d'un plantage aléatoire lié à la lecture des alarmes et des sons.

@@ -34,6 +34,9 @@
 - Barra de estado siempre visible con el indicador de sincronización
 - Calendarios locales, importación y exportación de archivos `.ics`
 - Elección de la fuente de letra de la aplicación
+- Inicio con Windows, oculto en el área de notificación
+- Modo incógnito (Ctrl+H) que oculta los títulos y los calendarios
+- Atajos de teclado para todas las vistas (F1 para la ayuda)
 - Tema claro y oscuro
 - Interfaz en italiano, inglés, alemán, español y francés
 
@@ -44,6 +47,8 @@ Descarga `GGCalendar-v<versión>-Setup.exe` desde la página de [Releases](https
 - Requisitos: Windows 11 de 64 bits. El runtime de .NET está incluido, no hacen falta otros componentes.
 - Por defecto se instala solo para el usuario actual, sin permisos de administrador.
 - El instalador no está firmado digitalmente: si Windows SmartScreen muestra «Windows protegió su PC», elige **Más información → Ejecutar de todas formas**.
+
+Como alternativa, GGCalendar está disponible en [Microsoft Store](https://apps.microsoft.com/detail/9P7DN2XBNFW6), que lo actualiza automáticamente.
 
 Los datos de la app están en `%AppData%\GGCalendar` y la desinstalación no los borra.
 
